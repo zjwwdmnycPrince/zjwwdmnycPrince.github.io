@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-label="小屋">
+  <rect width="320" height="240" fill="none"/>
+  <path d="M32 200 L160 72 L288 200 Z" fill="#35525b"/>
+  <path d="M84 200 L84 132 L160 88 L236 132 L236 200 Z" fill="#6f8c79"/>
+  <rect x="104" y="142" width="46" height="58" rx="2" fill="#375156"/>
+  <rect x="170" y="142" width="44" height="58" rx="2" fill="#375156"/>
+  <rect x="128" y="120" width="56" height="26" rx="4" fill="#a3b0a4"/>
+  <path d="M102 132 L160 92 L218 132" fill="none" stroke="#23353a" stroke-width="6" stroke-linecap="round"/>
+  <rect x="54" y="198" width="212" height="18" rx="7" fill="#2c3b40" opacity="0.9"/>
+</svg>

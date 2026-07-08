@@ -1,0 +1,1151 @@
+/* ============================================================
+   治愈系网站 — 全站样式
+   严格遵循 requests.txt 第 2 节设计系统
+   ============================================================ */
+
+/* ===== 1. CSS 变量 (spec 2.1) ===== */
+:root {
+  /* 背景色 */
+  --color-bg-primary: #FDF8F3;
+  --color-bg-secondary: #F7E8D5;
+  --color-bg-tertiary: #FFF5EB;
+
+  /* 强调色 */
+  --color-accent-1: #E8A87C;
+  --color-accent-2: #C38D9E;
+  --color-accent-3: #85CDCA;
+
+  /* 文字色 */
+  --color-text-primary: #5D4E37;
+  --color-text-secondary: #8B7355;
+  --color-text-light: #A89880;
+  --color-text-white: #FFFFFF;
+
+  /* 边框与阴影 */
+  --color-border: rgba(93, 78, 55, 0.08);
+  --shadow-soft: 0 4px 20px rgba(93, 78, 55, 0.08);
+  --shadow-medium: 0 8px 32px rgba(93, 78, 55, 0.12);
+
+  /* 圆角 */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 50%;
+
+  /* 字体栈 */
+  --font-serif: 'Noto Serif SC', 'Source Han Serif SC', 'SimSun', serif;
+  --font-sans: 'Noto Sans SC', 'Source Han Sans SC', 'Microsoft YaHei', sans-serif;
+
+  /* 间距 */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+  --spacing-3xl: 64px;
+
+  /* 动画 */
+  --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== 2. Reset & 全局样式 (spec 2.2) ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 64px;
+}
+
+body {
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-serif);
+  line-height: 1.8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 正文文字 */
+p, article, .article-body {
+  font-family: var(--font-serif);
+  line-height: 1.8;
+  color: var(--color-text-primary);
+}
+
+/* UI 文字 */
+button, .btn, nav, .nav-item, label, .mood-btn, .tag {
+  font-family: var(--font-sans);
+  line-height: 1.4;
+}
+
+/* 内容区 */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+/* ===== 3. 导航栏 (spec 3) ===== */
+.navbar {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  height: 64px;
+  background: rgba(253, 248, 243, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 1000;
+  font-family: var(--font-sans);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xl);
+  height: 100%;
+}
+
+.nav-item {
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  position: relative;
+  padding: var(--spacing-xs) 0;
+  white-space: nowrap;
+}
+
+.nav-item::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--color-accent-1);
+  transition: width var(--transition-fast);
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: var(--color-accent-1);
+}
+
+.nav-item:hover::after,
+.nav-item.active::after {
+  width: 100%;
+}
+
+/* ===== 4. 区域 1：首页 — 治愈鸡汤轮播 (spec 4.1) ===== */
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-bg-secondary) 0%, rgba(195, 141, 158, 0.2) 100%);
+}
+
+/* 粒子 Canvas */
+.hero__particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 中层风景叠加 */
+.hero__bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.25;
+  mix-blend-mode: soft-light;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 内容层 */
+.hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--spacing-md);
+}
+
+/* 实时时间问候 (spec 7.5) */
+.hero__greeting {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-lg);
+  opacity: 0;
+  animation: greetingFadeIn 1s ease 0.4s forwards;
+}
+
+@keyframes greetingFadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 鸡汤文字 (spec 4.1) */
+.hero__quote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--color-text-primary);
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.6);
+  max-width: 800px;
+  margin: 0 auto var(--spacing-xl);
+  padding: 0 var(--spacing-md);
+  min-height: 4em;
+  line-height: 1.6;
+}
+
+/* 打字机光标 */
+.type-cursor {
+  color: var(--color-accent-1);
+  font-weight: 300;
+  margin-left: 2px;
+  animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/* 操作按钮组 (spec 4.1) */
+.hero__actions {
+  display: flex;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn--ghost {
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  user-select: none;
+}
+
+.btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.btn--ghost:active {
+  transform: translateY(0);
+}
+
+.btn--ghost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 往下滑提示 (spec 4.1) */
+.hero__scroll-hint {
+  position: absolute;
+  bottom: var(--spacing-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-text-light);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  z-index: 1;
+  animation: bounceDown 2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(8px); }
+}
+
+/* 鼠标拖尾粒子 (spec 7.7) */
+.trail-dot {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 1s ease, transform 1s ease;
+}
+
+/* ===== 5. Section 通用样式 ===== */
+.section {
+  padding: var(--spacing-3xl) var(--spacing-md);
+  position: relative;
+}
+
+.section__title {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  color: var(--color-text-primary);
+  text-align: center;
+  margin-bottom: var(--spacing-2xl);
+}
+
+/* ===== 6. 区域 2：苦恼倾诉 — AI 心理慰藉 (spec 4.2) ===== */
+.counseling {
+  background: var(--color-bg-primary);
+}
+
+.counseling__inner {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 心情 Emoji 选择器 (spec 7.4) */
+.mood-selector {
+  display: flex;
+  gap: var(--spacing-md);
+  justify-content: center;
+  margin-bottom: var(--spacing-lg);
+  flex-wrap: wrap;
+}
+
+.mood-btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-tertiary);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  user-select: none;
+}
+
+.mood-btn:hover {
+  border-color: var(--color-accent-1);
+  transform: scale(1.08);
+}
+
+.mood-btn.selected {
+  border-color: var(--color-accent-1);
+  background: rgba(232, 168, 124, 0.15);
+  color: var(--color-text-primary);
+  font-weight: 500;
+}
+
+/* 输入框 */
+.counseling__input {
+  width: 100%;
+  max-width: 600px;
+  min-height: 120px;
+  padding: var(--spacing-md);
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  resize: vertical;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.counseling__input:focus {
+  border-color: var(--color-accent-1);
+  box-shadow: 0 0 0 3px rgba(232, 168, 124, 0.1);
+}
+
+.counseling__input::placeholder {
+  color: var(--color-text-light);
+}
+
+/* 主按钮 (spec 2.2) */
+.btn--primary {
+  display: inline-block;
+  padding: var(--spacing-sm) var(--spacing-xl);
+  background: var(--color-accent-1);
+  color: var(--color-text-white);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  margin-top: var(--spacing-md);
+  user-select: none;
+}
+
+.btn--primary:hover {
+  filter: brightness(1.05);
+  transform: translateY(-2px);
+}
+
+.btn--primary:active {
+  transform: translateY(0);
+}
+
+.btn--primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* AI 回复区 */
+.counseling__response {
+  display: none;
+  width: 100%;
+  max-width: 600px;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-soft);
+  border-radius: var(--radius-md);
+  font-family: var(--font-serif);
+  color: var(--color-text-primary);
+  line-height: 1.8;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.counseling__response.visible {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.counseling__response.loading {
+  display: block;
+  opacity: 0.7;
+  color: var(--color-text-light);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+}
+
+/* ===== 7. 区域 3：心理学美文 (spec 4.3) ===== */
+.articles {
+  background: var(--color-bg-primary);
+}
+
+.article-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-lg);
+}
+
+.article-card {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition-normal);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.article-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-medium);
+}
+
+.article-card__cover {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+.article-card__body {
+  padding: var(--spacing-md);
+}
+
+.article-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.article-card__summary {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.article-card__tags {
+  display: flex;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.article-card__tag {
+  display: inline-block;
+  padding: 2px 10px;
+  background: rgba(232, 168, 124, 0.12);
+  color: var(--color-accent-1);
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+}
+
+/* 文章详情展开 */
+.article-detail {
+  margin-top: var(--spacing-xl);
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+}
+
+.article-detail.expanded {
+  max-height: 3000px;
+  opacity: 1;
+}
+
+.article-detail__inner {
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: var(--spacing-2xl);
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.article-detail__title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.article-detail__tags {
+  color: var(--color-accent-2);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  margin-bottom: var(--spacing-lg);
+}
+
+.article-detail__body {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--color-text-primary);
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+.article-detail__body p {
+  margin-bottom: var(--spacing-md);
+}
+
+.article-detail__close {
+  display: inline-block;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border: 1px solid var(--color-accent-1);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-accent-1);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.article-detail__close:hover {
+  background: var(--color-accent-1);
+  color: var(--color-text-white);
+}
+
+/* ===== 8. 区域 4：小王子星球 (spec 4.4) ===== */
+.prince-preview {
+  background: linear-gradient(180deg, #2D1B4E 0%, #1A0F2E 100%);
+  overflow: hidden;
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 星星容器 */
+.prince-preview .stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.prince-preview__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* 标题 (spec 4.4.2) */
+.prince-preview__title {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  color: #FFFFFF;
+  text-shadow: 0 2px 20px rgba(232, 168, 124, 0.3);
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+}
+
+.prince-preview__subtitle {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 48px;
+}
+
+/* 星球容器 (spec 4.4.3) */
+.planet-wrapper {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin-bottom: 48px;
+}
+
+/* 星球本体 (spec 4.4.4) */
+.planet {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #E8A87C 0%, #C38D9E 50%, #85CDCA 100%);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 60px rgba(232, 168, 124, 0.4),
+    0 0 120px rgba(195, 141, 158, 0.2),
+    inset -20px -20px 40px rgba(0, 0, 0, 0.15);
+  animation: planetRotate 25s linear infinite;
+  overflow: hidden;
+}
+
+.planet::before {
+  content: '';
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  top: -50%;
+  left: -50%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 70% 60%, rgba(0, 0, 0, 0.08) 0%, transparent 40%);
+  animation: surfaceMove 30s linear infinite;
+}
+
+@keyframes planetRotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes surfaceMove {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* 星球光环 (spec 4.4.5) */
+.ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 280px;
+  height: 60px;
+  border: 2px solid rgba(232, 168, 124, 0.4);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(75deg);
+  animation: ringPulse 4s ease-in-out infinite;
+}
+
+.ring::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  height: 50px;
+  border: 1px solid rgba(195, 141, 158, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+/* 小卫星 (spec 4.4.6) */
+.moon {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFF5EB, #F7E8D5);
+  box-shadow: 0 0 15px rgba(255, 245, 235, 0.5);
+  top: 50%;
+  left: 50%;
+  margin-top: -12px;
+  margin-left: -12px;
+  animation: orbit 12s linear infinite;
+}
+
+@keyframes orbit {
+  0%   { transform: rotate(0deg) translateX(110px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(110px) rotate(-360deg); }
+}
+
+/* 小王子剪影 (spec 4.4.7) */
+.prince {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 32px;
+  opacity: 0.9;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.3));
+  z-index: 2;
+}
+
+/* Explore 按钮 (spec 4.4.8) */
+.explore-btn {
+  padding: 14px 48px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  letter-spacing: 0.15em;
+  user-select: none;
+}
+
+.explore-btn:hover {
+  background: #FFFFFF;
+  color: var(--color-text-primary);
+  box-shadow: 0 4px 20px rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* 星星闪烁 (spec 4.4.1) */
+@keyframes twinkle {
+  from { opacity: 0.3; transform: scale(0.8); }
+  to   { opacity: 1;   transform: scale(1.2); }
+}
+
+/* ===== 9. 区域 5：天空有多高 (spec 4.5) ===== */
+.sky-preview {
+  background: linear-gradient(180deg, #87CEEB 0%, #FDF8F3 100%);
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sky-preview__content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* 标题 (spec 4.5.4) */
+.sky-preview__title {
+  font-family: var(--font-serif);
+  font-size: 2.5rem;
+  color: var(--color-text-primary);
+  text-shadow: 0 2px 12px rgba(255, 255, 255, 0.8);
+  letter-spacing: 0.1em;
+  z-index: 10;
+  margin-bottom: 8px;
+}
+
+.sky-preview__subtitle {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  z-index: 10;
+  margin-bottom: 32px;
+}
+
+/* 云朵基础结构 (spec 4.5.1) */
+.cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 100px;
+  opacity: 0.9;
+}
+
+.cloud::before,
+.cloud::after {
+  content: '';
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 100px;
+}
+
+/* 云朵 1（最大，最慢） */
+.cloud-1 {
+  width: 140px;
+  height: 45px;
+  top: 60%;
+  left: -180px;
+  animation: floatCloud 35s linear infinite;
+  animation-delay: -15s;
+  opacity: 0.6;
+}
+.cloud-1::before {
+  width: 55px;
+  height: 55px;
+  top: -28px;
+  left: 20px;
+}
+.cloud-1::after {
+  width: 65px;
+  height: 45px;
+  top: -18px;
+  right: 20px;
+}
+
+/* 云朵 2（中等） */
+.cloud-2 {
+  width: 100px;
+  height: 35px;
+  top: 35%;
+  left: -120px;
+  animation: floatCloud 30s linear infinite;
+  animation-delay: -8s;
+  opacity: 0.7;
+}
+.cloud-2::before {
+  width: 45px;
+  height: 45px;
+  top: -22px;
+  left: 12px;
+}
+.cloud-2::after {
+  width: 50px;
+  height: 35px;
+  top: -12px;
+  right: 12px;
+}
+
+/* 云朵 3（最小，最快） */
+.cloud-3 {
+  width: 120px;
+  height: 40px;
+  top: 15%;
+  left: -150px;
+  animation: floatCloud 25s linear infinite;
+  opacity: 0.8;
+}
+.cloud-3::before {
+  width: 50px;
+  height: 50px;
+  top: -25px;
+  left: 15px;
+}
+.cloud-3::after {
+  width: 60px;
+  height: 40px;
+  top: -15px;
+  right: 15px;
+}
+
+@keyframes floatCloud {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(calc(100vw + 300px)); }
+}
+
+/* 飞鸟 (spec 4.5.2) */
+.bird {
+  position: absolute;
+  font-size: 20px;
+  opacity: 0.6;
+  animation: flyBird 20s linear infinite;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.bird-1 {
+  top: 25%;
+  animation-delay: 0s;
+}
+
+.bird-2 {
+  top: 45%;
+  animation-delay: -10s;
+  font-size: 16px;
+}
+
+@keyframes flyBird {
+  0%   { transform: translateX(-50px) translateY(0); }
+  25%  { transform: translateX(25vw) translateY(-15px); }
+  50%  { transform: translateX(50vw) translateY(0); }
+  75%  { transform: translateX(75vw) translateY(10px); }
+  100% { transform: translateX(calc(100vw + 50px)) translateY(0); }
+}
+
+/* 太阳光晕 (spec 4.5.3) */
+.sun-glow {
+  position: absolute;
+  top: 8%;
+  right: 15%;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 168, 124, 0.4) 0%, transparent 70%);
+  animation: sunPulse 4s ease-in-out infinite;
+  z-index: 5;
+  pointer-events: none;
+}
+
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50%      { transform: scale(1.2); opacity: 0.9; }
+}
+
+/* 高度标尺 (spec 4.5.5) */
+.altitude-bar {
+  width: 6px;
+  height: 200px;
+  background: linear-gradient(180deg,
+    #E8A87C 0%,
+    #C38D9E 33%,
+    #85CDCA 66%,
+    #87CEEB 100%
+  );
+  border-radius: 3px;
+  margin-bottom: 32px;
+  position: relative;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+}
+
+.altitude-bar::before {
+  content: '☁️ 云层';
+  position: absolute;
+  left: 20px;
+  top: 20%;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  white-space: nowrap;
+}
+
+.altitude-bar::after {
+  content: '🚀 太空';
+  position: absolute;
+  left: 20px;
+  top: 70%;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  white-space: nowrap;
+}
+
+/* 区域 5 Explore 按钮 */
+.sky-preview .explore-btn {
+  border-color: var(--color-accent-3);
+  color: var(--color-text-primary);
+  z-index: 10;
+}
+
+.sky-preview .explore-btn:hover {
+  background: var(--color-accent-3);
+  color: var(--color-text-white);
+  box-shadow: 0 4px 20px rgba(133, 205, 202, 0.4);
+}
+
+/* 底部草地装饰 (spec 4.5.7) */
+.grass {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 80px;
+  background: linear-gradient(180deg, transparent 0%, rgba(133, 205, 202, 0.15) 100%);
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* ===== 10. 区域 6：页脚 (spec 4.6) ===== */
+.footer {
+  background: var(--color-text-primary);
+  color: var(--color-text-white);
+  padding: var(--spacing-xl) var(--spacing-md);
+  text-align: center;
+}
+
+.footer__counter {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+  margin-bottom: var(--spacing-sm);
+}
+
+.footer__author {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--color-text-white);
+}
+
+/* ===== 11. 滚动触发动画 (spec 7.3) ===== */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ===== 12. 响应式媒体查询 ===== */
+@media (max-width: 768px) {
+  .navbar__inner {
+    gap: var(--spacing-md);
+    padding: 0 var(--spacing-sm);
+  }
+
+  .nav-item {
+    font-size: 0.8rem;
+  }
+
+  .hero__quote {
+    font-size: clamp(1.2rem, 5vw, 1.8rem);
+  }
+
+  .article-grid {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+  }
+
+  .mood-selector {
+    gap: var(--spacing-sm);
+  }
+
+  .mood-btn {
+    padding: var(--spacing-xs) var(--spacing-sm);
+    font-size: 0.85rem;
+  }
+
+  .planet-wrapper {
+    width: 180px;
+    height: 180px;
+  }
+
+  .planet {
+    width: 140px;
+    height: 140px;
+  }
+
+  .ring {
+    width: 220px;
+    height: 46px;
+  }
+
+  .moon {
+    animation: orbit 12s linear infinite;
+  }
+
+  @keyframes orbit {
+    0%   { transform: rotate(0deg) translateX(85px) rotate(0deg); }
+    100% { transform: rotate(360deg) translateX(85px) rotate(-360deg); }
+  }
+
+  .prince-preview__title,
+  .sky-preview__title {
+    font-size: 1.8rem;
+  }
+
+  .section {
+    padding: var(--spacing-2xl) var(--spacing-md);
+  }
+
+  .hero__actions {
+    gap: var(--spacing-sm);
+  }
+
+  .btn--ghost {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .navbar__inner {
+    gap: var(--spacing-sm);
+  }
+
+  .nav-item {
+    font-size: 0.7rem;
+  }
+
+  .mood-selector {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .article-detail__inner {
+    padding: var(--spacing-md);
+  }
+}

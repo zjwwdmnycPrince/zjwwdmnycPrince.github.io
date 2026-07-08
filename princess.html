@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>小王子的守护</title>
+  <style>
+    :root{--z-sky:0;--z-meteor:1;--z-rose:3;--z-orbs:3;--z-sunmoon:5;--z-clock-face:10;--z-clock-rings:15;--z-clock:20}
+    *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+    html,body{height:100%;background:#030611;font-family:PingFang SC, "Microsoft Yahei", system-ui, sans-serif}
+    body{overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+    .scene{position:relative;width:100%;height:100vh;overflow:hidden}
+
+    .sky{position:absolute;inset:0;z-index:var(--z-sky);background:linear-gradient(180deg,#04121a 0%,#12283d 100%);transition:background 900ms ease}
+
+    .meteors{position:absolute;inset:0;z-index:var(--z-meteor);pointer-events:none}
+    .meteor-img{position:absolute;width:22px;opacity:0;filter:drop-shadow(0 6px 18px rgba(255,255,255,0.08));transform:translateX(-50%)}
+
+
+
+    .rose-layer{position:absolute;bottom:0;left:0;right:0;z-index:var(--z-rose);pointer-events:none;display:flex;justify-content:center;align-items:flex-end;padding-bottom:min(38vh,350px)}
+    .rose-img{width:min(75vw,420px);max-width:420px;height:auto;opacity:0.95;filter:drop-shadow(0 4px 20px rgba(150,80,120,0.3))}
+
+    .orbs-layer{position:absolute;inset:0;z-index:var(--z-orbs);pointer-events:none}
+    .orb{position:absolute;width:60px;height:60px;border-radius:50%;pointer-events:none;will-change:transform,opacity;transform:translate(-50%,-50%)}
+    .orb-yellow{background:radial-gradient(circle,rgba(255,252,200,0.8) 0%,rgba(255,220,120,0.5) 20%,rgba(255,190,80,0.2) 40%,rgba(255,160,50,0.05) 55%,transparent 65%);box-shadow:0 0 5px rgba(255,230,150,0.25),0 0 8px rgba(255,200,100,0.12);animation:orb-glow 2s ease-in-out infinite}
+    .orb-blue{background:radial-gradient(circle,rgba(180,230,255,0.8) 0%,rgba(120,190,255,0.5) 20%,rgba(80,150,230,0.2) 40%,rgba(50,120,200,0.05) 55%,transparent 65%);box-shadow:0 0 5px rgba(150,210,255,0.25),0 0 8px rgba(100,170,240,0.12);animation:orb-glow 2.5s ease-in-out infinite}
+    .orb-white{background:radial-gradient(circle,rgba(255,255,255,0.8) 0%,rgba(230,245,255,0.5) 20%,rgba(200,230,255,0.2) 40%,rgba(170,210,245,0.05) 55%,transparent 65%);box-shadow:0 0 5px rgba(255,255,255,0.25),0 0 8px rgba(220,240,255,0.12);animation:orb-glow 3s ease-in-out infinite}
+    .orb-spaceship{font-size:40px;display:flex;align-items:center;justify-content:center;animation:spaceship-wobble 1s ease-in-out infinite}
+    @keyframes spaceship-wobble{0%,100%{transform:translate(-50%,-50%) rotate(-5deg)}50%{transform:translate(-50%,-50%) rotate(5deg)}}
+
+    @keyframes orb-glow{0%,100%{opacity:0.7;transform:translate(-50%,-50%) scale(1)}50%{opacity:0.85;transform:translate(-50%,-50%) scale(1.06)}}
+
+    /* 夜云点缀 */
+    .night-clouds{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 2s ease}
+    .night-clouds.visible{opacity:1}
+    .night-cloud{position:absolute;background:rgba(255,255,255,0.03);border-radius:60px;filter:blur(8px)}
+    .night-cloud::before,.night-cloud::after{content:'';position:absolute;background:rgba(255,255,255,0.03);border-radius:60px}
+    .nc1{width:120px;height:30px;top:22%;left:15%;animation:cloudDrift 45s linear infinite}
+    .nc1::before{width:40px;height:40px;top:-18px;left:18px}
+    .nc1::after{width:50px;height:32px;top:-10px;right:15px}
+    .nc2{width:90px;height:26px;top:40%;right:20%;animation:cloudDrift 38s linear infinite;animation-delay:-12s}
+    .nc2::before{width:35px;height:35px;top:-14px;left:10px}
+    .nc2::after{width:40px;height:28px;top:-8px;right:10px}
+    .nc3{width:100px;height:28px;top:55%;left:40%;animation:cloudDrift 42s linear infinite;animation-delay:-25s}
+    .nc3::before{width:38px;height:38px;top:-16px;left:15px}
+    .nc3::after{width:45px;height:30px;top:-10px;right:12px}
+    @keyframes cloudDrift{0%{transform:translateX(0)}100%{transform:translateX(40px)}}
+
+    .sun,.moon{position:absolute;z-index:var(--z-sunmoon);width:110px;height:110px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .6s ease,transform .12s linear}
+    .sun{background:radial-gradient(circle,#ff8c42 0%,#ffa94d 30%,#ffd466 60%,#fff0a8 100%);animation:sun-pulse 4s ease-in-out infinite}
+    .sun.sunset{background:radial-gradient(circle,#ff4d4d 0%,#ff6b35 30%,#ff8c42 60%,#ffa94d 100%)}
+    .sun-glow{position:absolute;inset:-40px;border-radius:50%;background:radial-gradient(circle,rgba(255,150,60,0.3) 0%,rgba(255,180,100,0.15) 40%,transparent 70%);animation:sun-glow-pulse 4s ease-in-out infinite}
+    .sun-glow.sunset{background:radial-gradient(circle,rgba(255,80,60,0.3) 0%,rgba(255,120,60,0.15) 40%,transparent 70%)}
+    .moon{background:radial-gradient(circle,#d4dde6 0%,#b8c5d6 40%,#9aa9bb 70%,transparent 100%);animation:moon-pulse 5s ease-in-out infinite}
+    .moon-glow{position:absolute;inset:-60px;border-radius:50%;background:radial-gradient(circle,rgba(180,195,220,0.12) 0%,rgba(140,160,190,0.04) 40%,transparent 70%);animation:moon-glow-pulse 5s ease-in-out infinite}
+
+    @keyframes sun-pulse{0%,100%{filter:brightness(1) saturate(1);box-shadow:0 0 50px rgba(255,200,110,0.45),0 0 80px rgba(255,180,80,0.2)}50%{filter:brightness(1.15) saturate(1.1);box-shadow:0 0 60px rgba(255,210,120,0.55),0 0 100px rgba(255,190,90,0.25)}}
+    @keyframes sun-glow-pulse{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+    @keyframes moon-pulse{0%,100%{filter:brightness(0.85);box-shadow:0 0 18px rgba(180,195,220,0.15)}50%{filter:brightness(0.95);box-shadow:0 0 24px rgba(190,205,230,0.2)}}
+    @keyframes moon-glow-pulse{0%,100%{opacity:0.3;transform:scale(1)}50%{opacity:0.5;transform:scale(1.05)}}
+
+    .stars{position:absolute;inset:0;z-index:var(--z-sky);pointer-events:none;transition:opacity .8s ease}
+    .star{position:absolute;background:#fff;border-radius:50%;box-shadow:0 0 10px rgba(255,255,255,0.45);opacity:.0}
+
+    .clock-shell{position:absolute;left:50%;bottom:1.5vh;transform:translateX(-50%);width:min(80vw,650px);height:min(32vh,300px);z-index:var(--z-clock);display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+    .clock-face{width:100%;height:100%;border-top-left-radius:999px;border-top-right-radius:999px;background:rgba(255,255,255,0.08);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.1);position:relative;overflow:hidden;z-index:var(--z-clock-face)}
+
+
+    .marks{position:absolute;bottom:8px;left:0;right:0;text-align:center;pointer-events:none}
+    .time-big{position:absolute;left:50%;top:8%;transform:translateX(-50%);font-size:clamp(1.4rem,3vw,2.2rem);font-weight:700;color:#fff;z-index:99;text-shadow:0 6px 18px rgba(0,0,0,0.35)}
+    .time-seconds{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:clamp(0.8rem,1.5vw,1rem);font-weight:400;color:rgba(255,255,255,0.6);z-index:99;text-shadow:0 2px 8px rgba(0,0,0,0.3);letter-spacing:0.1em}
+    .clock-hand{position:absolute;left:50%;bottom:0;width:6px;height:78%;transform-origin:bottom center;transform:translateX(-50%) rotate(-90deg);background:linear-gradient(180deg,#fff,#f2d6a4);border-radius:999px;cursor:grab;z-index:100}
+    .clock-hand:active{cursor:grabbing}
+    .clock-center{position:absolute;left:50%;bottom:0;width:16px;height:16px;transform:translateX(-50%);border-radius:50%;background:#fff;z-index:101}
+
+    .game-ui{position:absolute;top:20px;left:0;right:0;z-index:25;pointer-events:none}
+    .score-panel{position:absolute;left:50%;transform:translateX(-50%);text-align:center;pointer-events:auto;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:4px 12px;align-items:center;justify-items:center}
+    .score-panel .score-text{grid-column:1;grid-row:1}
+    .score-panel .difficulty-inline{grid-column:2;grid-row:1}
+    .score-panel .lives-row{grid-column:1/-1;grid-row:2}
+    .score-text{font-size:clamp(0.9rem,2vw,1.2rem);color:rgba(255,255,255,0.8);letter-spacing:0.1em;text-shadow:0 2px 10px rgba(0,0,0,0.3)}
+    .lives-row{display:flex;gap:6px;justify-content:center;margin-top:4px}
+    .life-icon{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.9),rgba(200,220,255,0.6));opacity:0.4;transition:opacity 0.3s ease}
+    .life-icon.active{opacity:1}
+
+    .controls{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:auto}
+    .dropdown{position:relative}
+    .dropdown-btn{padding:8px 24px 8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.9);font-size:0.85rem;cursor:pointer;transition:all 0.3s ease;backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px}
+    .dropdown-btn:hover{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.5)}
+    .dropdown-btn.active{background:rgba(255,200,100,0.2);border-color:rgba(255,200,100,0.6)}
+    .dropdown-arrow{font-size:0.6rem;transition:transform 0.3s ease}
+    .dropdown-menu{position:absolute;top:100%;left:0;margin-top:8px;padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,15,30,0.95);backdrop-filter:blur(12px);display:none;min-width:120px;z-index:100}
+    .dropdown-menu.show{display:block}
+    .dropdown-item{padding:8px 16px;color:rgba(255,255,255,0.8);font-size:0.85rem;cursor:pointer;transition:all 0.3s ease;border-radius:8px}
+    .dropdown-item:hover{background:rgba(255,255,255,0.1);color:#fff}
+    .dropdown-item.active{background:rgba(255,200,100,0.2);color:#fff}
+
+    .btn{padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.9);font-size:0.85rem;cursor:pointer;transition:all 0.3s ease;backdrop-filter:blur(8px)}
+    .btn:hover{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.5)}
+    .btn.active{background:rgba(255,200,100,0.2);border-color:rgba(255,200,100,0.6)}
+    .icon-btn-row{display:flex;gap:6px;pointer-events:auto}
+    .icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);font-size:1rem;cursor:pointer;transition:all 0.3s ease;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+    .icon-btn:hover{background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.5);transform:scale(1.08)}
+    .icon-btn.muted{opacity:0.5}
+    .difficulty-inline{padding:4px 10px;font-size:0.75rem}
+
+    .achievements-panel{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px)}
+    .achievements-content{width:min(80vw,400px);border-radius:20px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,15,30,0.85);backdrop-filter:blur(12px);padding:20px}
+    .achievements-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .achievements-header h2{color:#fff;font-size:1.4rem;font-weight:600}
+    .achievements-close{width:32px;height:32px;border:none;border-radius:50%;background:rgba(255,255,255,0.1);color:#fff;font-size:1.2rem;cursor:pointer;transition:all 0.3s ease}
+    .achievements-close:hover{background:rgba(255,255,255,0.2)}
+    .achievements-list{display:flex;flex-direction:column;gap:12px}
+    .achievement-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);transition:all 0.3s ease}
+    .achievement-item.unlocked{background:rgba(255,200,100,0.1)}
+    .achievement-icon{font-size:1.8rem;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+    .achievement-info{flex:1}
+    .achievement-name{color:#fff;font-size:0.95rem;font-weight:600}
+    .achievement-desc{color:rgba(255,255,255,0.5);font-size:0.75rem;margin-top:2px}
+    .achievement-status{font-size:1rem}
+    .achievement-status.locked{opacity:0.4}
+    .achievement-status.unlocked{color:#ffd700}
+
+    .edge-flash{position:absolute;inset:0;z-index:30;pointer-events:none;border:3px solid transparent;border-radius:0;animation:edge-pulse 1s ease-out forwards}
+    @keyframes edge-pulse{0%{border-color:rgba(255,255,255,0.8)}50%{border-color:rgba(255,255,255,0.4)}100%{border-color:rgba(255,255,255,0)}}
+
+    .absorb-glow{position:absolute;z-index:var(--z-orbs);width:120px;height:120px;border-radius:50%;pointer-events:none;animation:glow-pulse 0.5s ease-out forwards}
+    @keyframes glow-pulse{0%{transform:translate(-50%,-50%) scale(0.5);opacity:0.8}100%{transform:translate(-50%,-50%) scale(2.5);opacity:0}}
+
+    .float-score{position:absolute;z-index:var(--z-orbs);color:rgba(255,255,255,0.9);font-weight:bold;font-size:1.2rem;pointer-events:none;animation:float-up 1s ease-out forwards}
+    @keyframes float-up{0%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-50%,-50px) scale(1.2);opacity:0}}
+
+    .game-over-modal{position:absolute;inset:0;z-index:100;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+    .modal-content{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.3);border-radius:20px;padding:40px;text-align:center;color:#fff}
+    .modal-content h2{font-size:1.8rem;margin-bottom:16px}
+    .modal-content p{font-size:1.2rem;margin-bottom:24px;opacity:0.9}
+    .modal-content button{padding:12px 32px;border-radius:25px;border:none;background:rgba(255,200,100,0.3);color:#fff;font-size:1rem;cursor:pointer;transition:all 0.3s ease}
+    .modal-content button:hover{background:rgba(255,200,100,0.5)}
+
+    @keyframes meteor-move{0%{transform:translateX(-20vw) translateY(-10vh) rotate(20deg);opacity:0}10%{opacity:1}100%{transform:translateX(120vw) translateY(20vh) rotate(20deg);opacity:0}}
+    .meteor{animation:meteor-move linear forwards}
+
+    @media (max-width:720px){.clock-shell{height:min(40vh,280px);width:min(85vw,500px);gap:10px}.mini-clock{width:70px;height:70px}.btn,.dropdown-btn{padding:6px 12px;font-size:0.75rem}.rose-img{width:min(85vw,320px)}}
+
+    /* 底部装饰图片 */
+    .bottom-art{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:auto;max-width:100%;max-height:55vh;z-index:250;pointer-events:none;object-fit:contain}
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="sky" id="skyLayer"></div>
+    <div class="night-clouds" id="nightClouds"><div class="night-cloud nc1"></div><div class="night-cloud nc2"></div><div class="night-cloud nc3"></div></div>
+    <div class="stars" id="starsLayer"></div>
+    <div class="meteors" id="meteorsLayer"></div>
+    <div class="orbs-layer" id="orbsLayer"></div>
+    <div class="sun" id="sun">
+      <div class="sun-glow"></div>
+    </div>
+    <div class="moon" id="moon">
+      <div class="moon-glow"></div>
+    </div>
+
+    <div class="game-ui">
+      <div class="controls">
+        <div class="dropdown">
+          <button class="dropdown-btn" id="modeBtn">
+            <span>观景模式</span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+          <div class="dropdown-menu" id="modeMenu">
+            <div class="dropdown-item active" data-mode="view">观景模式</div>
+            <div class="dropdown-item" data-mode="zen">禅模式</div>
+            <div class="dropdown-item" data-mode="endless">无尽模式</div>
+          </div>
+        </div>
+        <div class="icon-btn-row">
+          <button class="icon-btn" id="chatGameBtn" title="心事树洞">💬</button>
+          <button class="icon-btn" id="achievementsBtn" title="成就">🏆</button>
+          <button class="icon-btn" id="soundBtn" title="声音">🔊</button>
+        </div>
+      </div>
+      <div class="score-panel">
+        <div class="score-text" id="scoreText">得分: 0</div>
+        <button class="btn difficulty-inline" id="difficultyBtn">简单</button>
+        <div class="lives-row" id="livesRow"></div>
+      </div>
+    </div>
+
+    <div class="clock-shell">
+      <div class="clock-face" id="clockFace">
+        <div class="time-big" id="timeBig">12:00</div>
+        <div class="time-seconds" id="timeSeconds">00"</div>
+        <div class="marks">
+          <span style="position:absolute;left:8%;bottom:6px;color:#fff;opacity:.9">0</span>
+          <span style="position:absolute;left:50%;transform:translateX(-50%);bottom:10px;color:#fff;opacity:.9">12</span>
+          <span style="position:absolute;right:8%;bottom:6px;color:#fff;opacity:.9">24</span>
+        </div>
+        <div class="clock-hand" id="clockHand" role="slider" aria-valuemin="0" aria-valuemax="24" tabindex="0"></div>
+        <div class="clock-center"></div>
+      </div>
+    </div>
+
+    <div class="achievements-panel" id="achievementsPanel" style="display:none">
+      <div class="achievements-content">
+        <div class="achievements-header">
+          <h2>成就</h2>
+          <button class="achievements-close" id="achievementsClose">×</button>
+        </div>
+        <div class="achievements-list">
+          <div class="achievement-item" id="achievement-alien">
+            <div class="achievement-icon">👽</div>
+            <div class="achievement-info">
+              <div class="achievement-name">天外来客</div>
+              <div class="achievement-desc">捕获一艘宇宙飞船</div>
+            </div>
+            <div class="achievement-status locked">🔒</div>
+          </div>
+          <div class="achievement-item" id="achievement-polar-day">
+            <div class="achievement-icon">☀️</div>
+            <div class="achievement-info">
+              <div class="achievement-name">极昼</div>
+              <div class="achievement-desc">无尽模式中始终处于太阳下时获得50分及以上</div>
+            </div>
+            <div class="achievement-status locked">🔒</div>
+          </div>
+          <div class="achievement-item" id="achievement-polar-night">
+            <div class="achievement-icon">🌙</div>
+            <div class="achievement-info">
+              <div class="achievement-name">极夜</div>
+              <div class="achievement-desc">无尽模式中始终处于月亮下时获得50分及以上</div>
+            </div>
+            <div class="achievement-status locked">🔒</div>
+          </div>
+          <div class="achievement-item" id="achievement-regular">
+            <div class="achievement-icon">✈️</div>
+            <div class="achievement-info">
+              <div class="achievement-name">熟客</div>
+              <div class="achievement-desc">累计遇到10次宇宙飞船</div>
+            </div>
+            <div class="achievement-status locked">🔒</div>
+          </div>
+          <div class="achievement-item" id="achievement-meditation">
+            <div class="achievement-icon">🧘</div>
+            <div class="achievement-info">
+              <div class="achievement-name">入定</div>
+              <div class="achievement-desc">???</div>
+            </div>
+            <div class="achievement-status locked">🔒</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <img class="bottom-art" src="images/背景.png" alt="" />
+
+    <div class="game-over-modal" id="gameOverModal" style="display:none">
+      <div class="modal-content">
+        <h2>游戏结束</h2>
+        <p id="finalScore">最终得分：0</p>
+        <button onclick="restartGame()">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop>
+    <source src="audio.mp3" type="audio/mpeg">
+  
+
+    <script>
+    const sun = document.getElementById('sun');
+    const moon = document.getElementById('moon');
+    const sky = document.getElementById('skyLayer');
+    const starsLayer = document.getElementById('starsLayer');
+    const meteorsLayer = document.getElementById('meteorsLayer');
+    const orbsLayer = document.getElementById('orbsLayer');
+    const timeBig = document.getElementById('timeBig');
+    const timeSeconds = document.getElementById('timeSeconds');
+    const clockHand = document.getElementById('clockHand');
+    const clockFace = document.getElementById('clockFace');
+    const scoreText = document.getElementById('scoreText');
+    const livesRow = document.getElementById('livesRow');
+    const modeBtn = document.getElementById('modeBtn');
+    const modeMenu = document.getElementById('modeMenu');
+    const difficultyBtn = document.getElementById('difficultyBtn');
+    const gameOverModal = document.getElementById('gameOverModal');
+    const finalScore = document.getElementById('finalScore');
+    const bgMusic = document.getElementById('bgMusic');
+    const soundBtn = document.getElementById('soundBtn');
+    const chatGameBtn = document.getElementById('chatGameBtn');
+    let soundOn = true;
+
+    /* ===== Web Audio 音效引擎 ===== */
+    let audioCtx = null;
+    function getAudioCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+
+    function playClickSound(){
+      if(!soundOn) return;
+      try{ const ctx=getAudioCtx(); const o=ctx.createOscillator(); const g=ctx.createGain();
+        o.type='sine'; o.frequency.value=800; g.gain.setValueAtTime(0.08,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.05);
+        o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime); o.stop(ctx.currentTime+0.05); }catch(e){}
+    }
+
+    function playKeySound(){
+      if(!soundOn) return;
+      try{ const ctx=getAudioCtx(); const o=ctx.createOscillator(); const g=ctx.createGain();
+        o.type='sine'; o.frequency.value=500+Math.random()*200; g.gain.setValueAtTime(0.04,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.03);
+        o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime); o.stop(ctx.currentTime+0.03); }catch(e){}
+    }
+
+    /* 全局按钮点击音效 */
+    document.addEventListener('click',function(e){ if(e.target.closest('button')) playClickSound(); });
+    /* 键盘敲击音效 */
+    document.addEventListener('keydown',function(e){ if(!e.target.closest('input,textarea,[contenteditable]')) playKeySound(); });
+
+    /* 声音按钮 */
+    soundBtn.addEventListener('click',function(e){ e.stopPropagation(); soundOn=!soundOn; soundBtn.textContent=soundOn?'🔊':'🔇'; soundBtn.classList.toggle('muted',!soundOn);
+      if(soundOn){ if(state.gameMode!=='view') bgMusic.play().catch(()=>{}); } else { bgMusic.pause(); } });
+
+    /* 聊天按钮 */
+    chatGameBtn.addEventListener('click',function(e){ e.stopPropagation(); try{window.parent.postMessage({type:'openChat'},'*');}catch(e){}});
+    const achievementsBtn = document.getElementById('achievementsBtn');
+    const achievementsPanel = document.getElementById('achievementsPanel');
+    const achievementsClose = document.getElementById('achievementsClose');
+
+    let state = {
+      time:12, autoPlaying:true, isDragging:false, lastPointerTime:0, inactivityTimer:null,
+      gameActive:false, score:0, lives:5, difficulty:'easy',
+      currentOrbColor:'yellow', orbSpawnTimer:null, colorSwitchTimer:null,
+      orbs:[], colorTransitionTimer:null,
+      radiusScale: 1,
+      gameMode: 'view',
+      zenTimer: null,
+      isReturningToRealTime: false,
+      targetRealTime: 0,
+      achievements: {
+        alien: { unlocked: false, progress: 0 },
+        polarDay: { unlocked: false, progress: 0 },
+        polarNight: { unlocked: false, progress: 0 },
+        regular: { unlocked: false, progress: 0 },
+        meditation: { unlocked: false, progress: 0 }
+      },
+      spaceshipCount: 0,
+      capturedSpaceship: false,
+      polarDayScore: 0,
+      polarNightScore: 0,
+      polarDayActive: false,
+      polarNightActive: false,
+      gameStartTime: 0,
+      zenModeStartTime: 0,
+      viewModeTotalTime: 0,
+      viewModeStartTime: 0,
+      endlessTotalScore: 0,
+      rKeyPressTimes: [],
+      lastRKeyTime: 0
+    };
+
+    const ORB_COLORS = ['yellow', 'blue', 'white'];
+    const COLOR_CYCLE = ['yellow', 'blue', 'white'];
+    let colorCycleIndex = 0;
+
+    function saveAchievements(){
+      const saveData = {
+        achievements: state.achievements,
+        spaceshipCount: state.spaceshipCount,
+        viewModeTotalTime: state.viewModeTotalTime,
+        endlessTotalScore: state.endlessTotalScore
+      };
+      localStorage.setItem('littlePrinceAchievements', JSON.stringify(saveData));
+    }
+
+    function loadAchievements(){
+      try{
+        const saved = localStorage.getItem('littlePrinceAchievements');
+        if(saved){
+          const data = JSON.parse(saved);
+          if(data.achievements) state.achievements = data.achievements;
+          if(data.spaceshipCount !== undefined) state.spaceshipCount = data.spaceshipCount;
+          if(data.viewModeTotalTime !== undefined) state.viewModeTotalTime = data.viewModeTotalTime;
+          if(data.endlessTotalScore !== undefined) state.endlessTotalScore = data.endlessTotalScore;
+          updateAllAchievementsUI();
+        }
+      }catch(e){
+        console.log('Failed to load achievements:', e);
+      }
+    }
+    let targetOrbColor = 'yellow';
+
+    function initLives(){
+      livesRow.innerHTML = '';
+      for(let i=0;i<5;i++){
+        const el = document.createElement('div');
+        el.className = 'life-icon'+(i<state.lives?' active':'');
+        livesRow.appendChild(el);
+      }
+    }
+
+    function updateLives(){
+      const icons = livesRow.querySelectorAll('.life-icon');
+      icons.forEach((el, i)=>{
+        el.classList.toggle('active', i<state.lives);
+      });
+    }
+
+    function loseLife(color){
+      if(state.gameMode !== 'endless') return;
+      state.lives--;
+      updateLives();
+      createEdgeFlash(color);
+      if(state.lives<=0){
+        endGame();
+      }
+    }
+
+    function endGame(){
+      state.gameActive = false;
+      clearInterval(state.orbSpawnTimer);
+      clearInterval(state.colorSwitchTimer);
+      clearTimeout(state.colorTransitionTimer);
+      finalScore.textContent = '最终得分：'+state.score;
+      gameOverModal.style.display = 'flex';
+    }
+
+    function restartGame(){
+      state.score = 0;
+      state.lives = 5;
+      state.gameActive = false;
+      state.difficulty = 'easy';
+      state.currentOrbColor = 'yellow';
+      state.targetOrbColor = 'yellow';
+      state.orbs = [];
+      state.radiusScale = 1;
+      state.isReturningToRealTime = false;
+      colorCycleIndex = 0;
+
+      scoreText.textContent = '得分: 0';
+      initLives();
+      difficultyBtn.textContent = '简单';
+      difficultyBtn.classList.remove('active');
+      gameOverModal.style.display = 'none';
+      orbsLayer.innerHTML = '';
+
+      setTime(getRealTimeHours());
+    }
+
+    function unlockAchievement(achievementId){
+      if(state.achievements[achievementId].unlocked) return;
+      state.achievements[achievementId].unlocked = true;
+      updateAchievementUI(achievementId);
+      saveAchievements();
+    }
+
+    function updateAchievementProgress(achievementId, progress){
+      if(state.achievements[achievementId].unlocked) return;
+      state.achievements[achievementId].progress = progress;
+      updateAchievementUI(achievementId);
+    }
+
+    const ACHIEVEMENT_DETAILS = {
+      alien: { name: '天外来客', desc: '捕获一艘宇宙飞船', target: 1 },
+      polarDay: { name: '极昼', desc: '无尽模式下连续在太阳下得到25分', target: 25 },
+      polarNight: { name: '极夜', desc: '无尽模式下连续在月亮下得到25分', target: 25 },
+      regular: { name: '熟客', desc: '累计遇到10次宇宙飞船', target: 10 },
+      meditation: { name: '入定', desc: '连续处于禅模式下10小时', target: 36000 },
+    };
+
+    function formatProgress(achievementId, progress){
+      const details = ACHIEVEMENT_DETAILS[achievementId];
+      if(!details) return '???';
+      
+      if(achievementId === 'meditation'){
+        const hours = Math.floor(progress / 3600);
+        return `${hours}小时/10小时`;
+      }
+      return `${progress}/${details.target}`;
+    }
+
+    function updateAchievementUI(achievementId){
+      const item = document.getElementById('achievement-'+achievementId);
+      if(!item) return;
+      const status = item.querySelector('.achievement-status');
+      const desc = item.querySelector('.achievement-desc');
+      const name = item.querySelector('.achievement-name');
+      const ach = state.achievements[achievementId];
+      const details = ACHIEVEMENT_DETAILS[achievementId];
+      
+      name.textContent = details ? details.name : '???';
+      
+      if(ach.unlocked){
+        item.classList.add('unlocked');
+        status.classList.remove('locked', 'progress');
+        status.classList.add('unlocked');
+        status.textContent = '✓';
+        desc.classList.remove('hidden');
+        desc.textContent = details ? details.desc : '???';
+      } else if(ach.progress > 0){
+        item.classList.remove('unlocked');
+        status.classList.remove('locked', 'unlocked');
+        status.classList.add('progress');
+        status.textContent = '○';
+        desc.classList.remove('hidden');
+        desc.textContent = formatProgress(achievementId, ach.progress);
+      } else {
+        item.classList.remove('unlocked');
+        status.classList.remove('progress', 'unlocked');
+        status.classList.add('locked');
+        status.textContent = '🔒';
+        desc.classList.remove('hidden');
+        desc.textContent = '???';
+      }
+    }
+
+    function updateAllAchievementsUI(){
+      const achievementIds = ['alien', 'polarDay', 'polarNight', 'regular', 'meditation'];
+      achievementIds.forEach(id => updateAchievementUI(id));
+    }
+
+    function checkAchievements(){
+      if(state.spaceshipCount >= 10 && !state.achievements.regular.unlocked){
+        unlockAchievement('regular');
+      }
+      if(state.polarDayScore >= 25 && !state.achievements.polarDay.unlocked){
+        unlockAchievement('polarDay');
+      }
+      if(state.polarNightScore >= 25 && !state.achievements.polarNight.unlocked){
+        unlockAchievement('polarNight');
+      }
+    }
+
+    achievementsBtn.addEventListener('click',()=>{
+      achievementsPanel.style.display = 'flex';
+    });
+
+    achievementsClose.addEventListener('click',()=>{
+      achievementsPanel.style.display = 'none';
+    });
+
+    achievementsPanel.addEventListener('click',(e)=>{
+      if(e.target === achievementsPanel){
+        achievementsPanel.style.display = 'none';
+      }
+    });
+
+    function setGameMode(mode){
+      state.gameMode = mode;
+      const modeNames = {view:'观景模式', zen:'禅模式', endless:'无尽模式'};
+      modeBtn.querySelector('span').textContent = modeNames[mode];
+      modeMenu.querySelectorAll('.dropdown-item').forEach(el=>{
+        el.classList.toggle('active', el.dataset.mode===mode);
+      });
+
+      if(mode === 'view'){
+        document.querySelector('.icon-btn-row').style.display='';
+        document.querySelector('.score-panel').style.display='';
+        try{window.parent.postMessage({type:'showSkyBtn'},'*');}catch(e){}
+        state.gameActive = false;
+        state.autoPlaying = true;
+        state.isReturningToRealTime = true;
+        state.targetRealTime = getRealTimeHours();
+        clearInterval(state.orbSpawnTimer);
+        clearInterval(state.colorSwitchTimer);
+        clearTimeout(state.colorTransitionTimer);
+        state.orbs.forEach(o=>o.el.remove());
+        state.orbs = [];
+        livesRow.style.display = 'none';
+        scoreText.style.display = 'none';
+        difficultyBtn.style.display = 'none';
+        achievementsBtn.classList.remove('zen');
+      } else if(mode === 'zen'){
+        state.gameActive = true;
+        state.autoPlaying = true;
+        state.isReturningToRealTime = true;
+        state.targetRealTime = getRealTimeHours();
+        state.lives = 5;
+        state.score = 0;
+        state.zenModeStartTime = Date.now();
+        updateLives();
+        startOrbSpawn();
+        startColorCycle();
+        livesRow.style.display = 'none';
+        scoreText.style.display = 'none';
+        difficultyBtn.style.display = 'none';
+        achievementsBtn.classList.add('zen');
+        if(soundOn) bgMusic.play().catch(()=>{});
+        try{window.parent.postMessage({type:'gameStarted'},'*');}catch(e){}
+        // 禅模式隐藏所有按钮
+        document.querySelector('.icon-btn-row').style.display='none';
+        document.querySelector('.score-panel').style.display='none';
+        try{window.parent.postMessage({type:'hideSkyBtn'},'*');}catch(e){}
+      } else if(mode === 'endless'){
+        state.gameActive = true;
+        state.autoPlaying = true;
+        state.isReturningToRealTime = false;
+        state.lives = 5;
+        state.score = 0;
+        state.gameStartTime = Date.now();
+        updateLives();
+        scoreText.textContent = '得分: 0';
+        startOrbSpawn();
+        startColorCycle();
+        livesRow.style.display = 'flex';
+        scoreText.style.display = 'block';
+        difficultyBtn.style.display = 'block';
+        achievementsBtn.classList.remove('zen');
+        if(soundOn) bgMusic.play().catch(()=>{});
+        try{window.parent.postMessage({type:'gameStarted'},'*');}catch(e){}
+        // 退出禅模式恢复按钮
+        document.querySelector('.icon-btn-row').style.display='';
+        document.querySelector('.score-panel').style.display='';
+        try{window.parent.postMessage({type:'showSkyBtn'},'*');}catch(e){}
+      }
+
+      if(mode === 'view'){
+        state.viewModeStartTime = Date.now();
+        bgMusic.pause();
+      } else if(state.gameMode === 'view' && state.viewModeStartTime > 0){
+        if(soundOn) bgMusic.play().catch(()=>{});
+        const elapsed = Math.floor((Date.now() - state.viewModeStartTime) / 1000);
+        state.viewModeTotalTime += elapsed;
+        state.viewModeStartTime = 0;
+        saveAchievements();
+      }
+      
+      if(mode !== 'zen' && state.gameMode === 'zen' && state.zenModeStartTime > 0){
+        const elapsed = Math.floor((Date.now() - state.zenModeStartTime) / 1000);
+        const currentMeditation = state.achievements.meditation.progress;
+        if(elapsed > currentMeditation){
+          updateAchievementProgress('meditation', Math.min(elapsed, 36000));
+        }
+        if(elapsed >= 36000 && !state.achievements.meditation.unlocked){
+          unlockAchievement('meditation');
+        }
+        state.zenModeStartTime = 0;
+        saveAchievements();
+      }
+    }
+
+    function switchToZenMode(){
+      if(state.gameMode === 'endless'){
+        setGameMode('zen');
+      }
+    }
+
+    function createEdgeFlash(color){
+      const flash = document.createElement('div');
+      flash.className = 'edge-flash';
+      const colors = {yellow:'rgba(255,220,100,0.8)', blue:'rgba(100,180,255,0.8)', white:'rgba(255,255,255,0.8)'};
+      flash.style.borderColor = colors[color]||'rgba(255,255,255,0.8)';
+      document.body.appendChild(flash);
+      setTimeout(()=>flash.remove(), 1000);
+    }
+
+    function createAbsorbGlow(x, y, color){
+      const glow = document.createElement('div');
+      glow.className = 'absorb-glow';
+      const colors = {
+        yellow:'radial-gradient(circle,rgba(255,220,100,0.6),rgba(255,200,80,0))',
+        blue:'radial-gradient(circle,rgba(100,180,255,0.6),rgba(80,160,220,0))',
+        white:'radial-gradient(circle,rgba(255,255,255,0.6),rgba(200,230,255,0))'
+      };
+      glow.style.background = colors[color]||colors.white;
+      glow.style.left = x+'px';
+      glow.style.top = y+'px';
+      orbsLayer.appendChild(glow);
+      setTimeout(()=>glow.remove(), 500);
+    }
+
+    function createFloatScore(x, y){
+      const el = document.createElement('div');
+      el.className = 'float-score';
+      el.textContent = '+1';
+      el.style.left = x+'px';
+      el.style.top = y+'px';
+      orbsLayer.appendChild(el);
+      setTimeout(()=>el.remove(), 1000);
+    }
+
+    function spawnOrb(){
+      if(!state.gameActive) return;
+
+      let color = state.currentOrbColor;
+      let isSpaceship = false;
+      
+      if(Math.random() < 0.0001){
+        isSpaceship = true;
+        color = 'spaceship';
+        state.spaceshipCount++;
+        updateAchievementProgress('regular', Math.min(state.spaceshipCount, 10));
+        checkAchievements();
+      } else if(Math.random()<0.2){
+        color = ORB_COLORS[Math.floor(Math.random()*ORB_COLORS.length)];
+      }
+
+      const orb = document.createElement('div');
+      orb.className = 'orb orb-'+color;
+      if(isSpaceship){
+        orb.textContent = '🚀';
+      }
+      orbsLayer.appendChild(orb);
+
+      const side = Math.floor(Math.random()*4);
+      let x, y, vx, vy;
+      const speed = state.difficulty==='easy' ? (1.2+Math.random()*0.8) : (2.5+Math.random()*1.5);
+      const clockHeight = clockFace.getBoundingClientRect().height;
+      const safeBottom = window.innerHeight - clockHeight - 60;
+
+      switch(side){
+        case 0:
+          x = Math.random()*window.innerWidth;
+          y = -30;
+          break;
+        case 1:
+          x = window.innerWidth + 30;
+          y = Math.random()*safeBottom;
+          break;
+        case 2:
+          x = Math.random()*window.innerWidth;
+          y = safeBottom;
+          break;
+        case 3:
+          x = -30;
+          y = Math.random()*safeBottom;
+          break;
+      }
+
+      const targetX = window.innerWidth/2 + (Math.random()-0.5)*window.innerWidth*0.6;
+      const targetY = window.innerHeight*0.3 + (Math.random()-0.5)*window.innerHeight*0.3;
+      const angle = Math.atan2(targetY - y, targetX - x);
+      vx = Math.cos(angle) * speed;
+      vy = Math.sin(angle) * speed;
+
+      orb.style.left = x+'px';
+      orb.style.top = y+'px';
+
+      const orbData = {el:orb, x, y, vx, vy, color, active:true, isSpaceship};
+      state.orbs.push(orbData);
+    }
+
+    function updateOrbs(){
+      const sunRect = sun.getBoundingClientRect();
+      const moonRect = moon.getBoundingClientRect();
+      const sunCenter = {x:sunRect.left+sunRect.width/2, y:sunRect.top+sunRect.height/2};
+      const moonCenter = {x:moonRect.left+moonRect.width/2, y:moonRect.top+moonRect.height/2};
+      const collisionRadius = 70;
+
+      for(let i=state.orbs.length-1;i>=0;i--){
+        const orb = state.orbs[i];
+        if(!orb.active) continue;
+
+        if(state.gameMode === 'zen'){
+          const sunDist = Math.sqrt((orb.x-sunCenter.x)**2 + (orb.y-sunCenter.y)**2);
+          const moonDist = Math.sqrt((orb.x-moonCenter.x)**2 + (orb.y-moonCenter.y)**2);
+
+          let nearestCenter = null;
+          let nearestDist = Infinity;
+
+          if(sun.style.opacity>0.1 && sunDist < nearestDist){
+            nearestCenter = sunCenter;
+            nearestDist = sunDist;
+          }
+          if(moon.style.opacity>0.1 && moonDist < nearestDist){
+            nearestCenter = moonCenter;
+            nearestDist = moonDist;
+          }
+
+          if(nearestCenter){
+            const constantSpeed = 0.8;
+            const minDist = 50;
+            const pullDist = 400;
+
+            if(nearestDist < pullDist && nearestDist > minDist){
+              const dx = nearestCenter.x - orb.x;
+              const dy = nearestCenter.y - orb.y;
+              const angle = Math.atan2(dy, dx);
+              orb.vx = Math.cos(angle) * constantSpeed;
+              orb.vy = Math.sin(angle) * constantSpeed;
+            }
+          }
+        }
+
+        orb.x += orb.vx;
+        orb.y += orb.vy;
+        orb.el.style.left = orb.x+'px';
+        orb.el.style.top = orb.y+'px';
+
+        let collided = false;
+        let targetCenter = null;
+
+        if(sun.style.opacity>0.1){
+          const dist = Math.sqrt((orb.x-sunCenter.x)**2 + (orb.y-sunCenter.y)**2);
+          if(dist<collisionRadius && (state.gameMode === 'zen' || orb.color==='yellow' || orb.isSpaceship)){
+            collided = true;
+            targetCenter = sunCenter;
+          }
+        }
+
+        if(moon.style.opacity>0.1 && !collided){
+          const dist = Math.sqrt((orb.x-moonCenter.x)**2 + (orb.y-moonCenter.y)**2);
+          if(dist<collisionRadius && (state.gameMode === 'zen' || (orb.color==='blue' || orb.color==='white') || orb.isSpaceship)){
+            collided = true;
+            targetCenter = moonCenter;
+          }
+        }
+
+        if(collided){
+          state.score++;
+          try { window.parent.postMessage({ type:'score', value:state.score }, '*'); } catch(e) {}
+
+          if(orb.isSpaceship && !state.achievements.alien.unlocked){
+            unlockAchievement('alien');
+          }
+          
+          if(state.gameMode === 'endless'){
+            state.endlessTotalScore++;
+            scoreText.textContent = '得分: '+state.score;
+            createFloatScore(targetCenter.x, targetCenter.y);
+            
+            const hour = state.time % 24;
+            const isDay = hour >= 5 && hour < 18;
+            
+            if(isDay){
+              state.polarDayScore++;
+              state.polarNightScore = 0;
+              updateAchievementProgress('polarDay', Math.min(state.polarDayScore, 25));
+              if(state.polarDayScore >= 25 && !state.achievements.polarDay.unlocked){
+                unlockAchievement('polarDay');
+              }
+            } else {
+              state.polarNightScore++;
+              state.polarDayScore = 0;
+              updateAchievementProgress('polarNight', Math.min(state.polarNightScore, 25));
+              if(state.polarNightScore >= 25 && !state.achievements.polarNight.unlocked){
+                unlockAchievement('polarNight');
+              }
+            }
+          }
+          
+          createAbsorbGlow(targetCenter.x, targetCenter.y, orb.color);
+          orb.active = false;
+          orb.el.style.opacity = '0';
+          setTimeout(()=>orb.el.remove(), 300);
+          state.orbs.splice(i, 1);
+          continue;
+        }
+
+        if(orb.x<-60 || orb.x>window.innerWidth+60 || orb.y<-60 || orb.y>window.innerHeight){
+          loseLife(orb.color);
+          orb.active = false;
+          orb.el.remove();
+          state.orbs.splice(i, 1);
+        }
+      }
+    }
+
+    function startOrbSpawn(){
+      clearInterval(state.orbSpawnTimer);
+      function scheduleSpawn(){
+        if(!state.gameActive) return;
+        const count = state.difficulty==='easy' ? 1 : (1+Math.floor(Math.random()*3));
+        for(let i=0;i<count;i++){
+          setTimeout(spawnOrb, i*100);
+        }
+        const interval = state.difficulty==='easy' ? (2000+Math.random()*1000) : (500+Math.random()*500);
+        state.orbSpawnTimer = setTimeout(scheduleSpawn, interval);
+      }
+      scheduleSpawn();
+    }
+
+    function startColorCycle(){
+      clearInterval(state.colorSwitchTimer);
+      state.colorSwitchTimer = setInterval(()=>{
+        colorCycleIndex = (colorCycleIndex+1)%COLOR_CYCLE.length;
+        targetOrbColor = COLOR_CYCLE[colorCycleIndex];
+        clearTimeout(state.colorTransitionTimer);
+        state.colorTransitionTimer = setTimeout(()=>{
+          state.currentOrbColor = targetOrbColor;
+        }, 2000);
+      }, 30000);
+    }
+
+    const STAR_COUNT = 48;
+    const stars = [];
+    function spawnStars(){
+      for(let i=0;i<STAR_COUNT;i++){
+        const s=document.createElement('div');s.className='star';
+        const left=Math.random()*100;const top=Math.random()*55;
+        s.style.left=left+'%';s.style.top=top+'%';
+        const size=(Math.random()*2.2+0.8).toFixed(2)+'px';s.style.width=size;s.style.height=size;
+        s.style.opacity='0';s.style.transition='opacity 900ms ease';
+        starsLayer.appendChild(s);stars.push(s);
+      }
+    }
+
+    function createMeteor(){
+      const img=document.createElement('img');img.src='images/流星光效.png';img.className='meteor-img meteor';
+      img.style.top = (10 + Math.random()*40)+'%';
+      img.style.left = '-10%';
+      img.style.opacity='0.95';
+      img.style.width = '22px';
+      meteorsLayer.appendChild(img);
+      img.style.animationDuration = (0.9 + Math.random()*0.7) + 's';
+      img.addEventListener('animationend', ()=>img.remove());
+    }
+
+    function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+    function lerpColor(a,b,t){
+      const ca = hexToRgb(a), cb=hexToRgb(b);
+      const r=Math.round(ca.r+(cb.r-ca.r)*t), g=Math.round(ca.g+(cb.g-ca.g)*t), bl=Math.round(ca.b+(cb.b-ca.b)*t);
+      return `rgb(${r},${g},${bl})`;
+    }
+    function hexToRgb(hex){const s=hex.replace('#','');const v=s.length===3?s.split('').map(c=>c+c).join(''):s;return{r:parseInt(v.slice(0,2),16),g:parseInt(v.slice(2,4),16),b:parseInt(v.slice(4,6),16)}}
+
+    function updateSky(hour){
+      let top='#04121a', bottom='#12283d';
+      if(hour<5){const t=hour/5; top=lerpColor('#020611','#071425',t); bottom=lerpColor('#081b2f','#10243a',t);} 
+      else if(hour<8){const t=(hour-5)/3; top=lerpColor('#071425','#9c6d9a',t); bottom=lerpColor('#10243a','#f3a779',t);} 
+      else if(hour<17){const t=(hour-8)/9; top=lerpColor('#9c6d9a','#8ed5ff',t); bottom=lerpColor('#f3a779','#e6f6ff',t);} 
+      else if(hour<20){const t=(hour-17)/3; top=lerpColor('#8ed5ff','#5b2b62',t); bottom=lerpColor('#e6f6ff','#ff8b5f',t);} 
+      else {const t=(hour-20)/4; top=lerpColor('#5b2b62','#020611',t); bottom=lerpColor('#ff8b5f','#0f223a',t);} 
+      sky.style.background = `linear-gradient(180deg, ${top} 0%, ${bottom} 100%)`;
+      let phase='night'; if(hour>=5&&hour<8) phase='dawn'; else if(hour>=8&&hour<17) phase='day'; else if(hour>=17&&hour<20) phase='dusk'; else if(hour>=20||hour<5) phase=hour>=20?'night':'lateNight';
+      try { window.parent.postMessage({ type:'skyPhase', phase:phase }, '*'); } catch(e) {}
+    }
+
+    function placeSunMoon(hour){
+      const cx = window.innerWidth/2; 
+      const baseY = window.innerHeight*0.62; 
+      const baseRadius = Math.min(window.innerWidth,window.innerHeight)*0.26;
+      const maxRadius = Math.min(window.innerWidth, window.innerHeight) * 0.55;
+      const minRadius = Math.min(window.innerWidth, window.innerHeight) * 0.08;
+      const radius = clamp(baseRadius * state.radiusScale, minRadius, maxRadius);
+      
+      let sunOpacity=0; let moonOpacity=0;
+      if(hour>=5 && hour<=19) sunOpacity = (hour<6? (hour-5): (hour>18? 1-(hour-18):1));
+      if((hour>=18 && hour<=24) || (hour>=0 && hour<=5)) moonOpacity=1; else moonOpacity=0;
+      const sunProgress = clamp((hour-6)/12,0,1);
+      const sunAngle = sunProgress*Math.PI;
+      const sunX = cx + radius * Math.cos(Math.PI - sunAngle);
+      const sunY = baseY - radius * Math.sin(sunAngle);
+      
+      const sunHalfWidth = 55;
+      const sunHalfHeight = 55;
+      const clampedSunX = clamp(sunX, sunHalfWidth, window.innerWidth - sunHalfWidth);
+      const clampedSunY = clamp(sunY, sunHalfHeight, window.innerHeight - sunHalfHeight);
+      
+      sun.style.left = clampedSunX+'px'; sun.style.top = clampedSunY+'px'; sun.style.opacity = sunOpacity;
+      
+      const isSunset = hour >= 17 && hour <= 19;
+      sun.classList.toggle('sunset', isSunset);
+      sun.querySelector('.sun-glow').classList.toggle('sunset', isSunset);
+      
+      let moonProgress = 0;
+      if(hour>=18) moonProgress = clamp((hour-18)/12,0,1);
+      else moonProgress = clamp((hour+6)/12,0,1);
+      const moonAngle = moonProgress*Math.PI; 
+      const moonX = cx + radius * Math.cos(Math.PI - moonAngle); 
+      const moonY = baseY - radius * Math.sin(moonAngle);
+      
+      const moonHalfWidth = 55;
+      const moonHalfHeight = 55;
+      const clampedMoonX = clamp(moonX, moonHalfWidth, window.innerWidth - moonHalfWidth);
+      const clampedMoonY = clamp(moonY, moonHalfHeight, window.innerHeight - moonHalfHeight);
+      
+      moon.style.left = clampedMoonX+'px'; moon.style.top = clampedMoonY+'px'; moon.style.opacity = moonOpacity;
+    }
+
+    function updateStars(hour){
+      const isNight = (hour<5 || hour>=20);
+      stars.forEach(s=>{ s.style.opacity = isNight? (0.4+Math.random()*0.6) : 0; });
+      starsLayer.style.opacity = isNight?1:0;
+      const clouds = document.getElementById('nightClouds');
+      if(clouds) clouds.classList.toggle('visible', isNight);
+    }
+
+    let meteorTimer = null;
+    function startMeteorLoop(){
+      if(meteorTimer) return; let schedule = ()=>{
+        const now = state.time; if((now<5 || now>=20)){
+          createMeteor();
+        }
+        meteorTimer = setTimeout(schedule, 6000 + Math.random()*8000);
+      }; schedule();
+    }
+    function stopMeteorLoop(){ if(meteorTimer){ clearTimeout(meteorTimer); meteorTimer=null; }}
+
+    function timeToAngle(t){ return (t/24)*180; }
+    function setHandByTime(t){ const ang = timeToAngle(t)-90; clockHand.style.transform = `translateX(-50%) rotate(${ang}deg)`; }
+
+    function setTime(t){ state.time = ((t%24)+24)%24; setHandByTime(state.time); timeBig.textContent = formatTime(state.time); updateScene(state.time); }
+    function formatTime(t){ const n=((t%24)+24)%24; const h=Math.floor(n); const m=Math.round((n-h)*60); return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}` }
+
+    function getRealTimeHours(){
+      const now = new Date();
+      return now.getHours() + now.getMinutes() / 60;
+    }
+
+    let lastPointerX = null;
+
+    clockHand.addEventListener('pointerdown',(e)=>{
+      state.isDragging=true; state.autoPlaying=false; state.isReturningToRealTime=false; lastPointerX=e.clientX; state.lastPointerTime=Date.now(); 
+      clearTimeout(state.inactivityTimer);
+      clearTimeout(state.zenTimer);
+      clockHand.setPointerCapture(e.pointerId);
+    });
+
+    window.addEventListener('pointermove',(e)=>{
+      if(state.isDragging){
+        const rect = clockFace.getBoundingClientRect(); const width = rect.width; const dx = e.clientX - lastPointerX; lastPointerX = e.clientX;
+        const deltaHours = (dx / width) * 24 * 0.5;
+        setTime(state.time + deltaHours);
+      }
+    });
+
+    window.addEventListener('pointerup',(e)=>{
+      if(state.isDragging){ 
+        state.isDragging=false;
+        if(state.inactivityTimer) clearTimeout(state.inactivityTimer);
+        if(state.gameMode === 'endless'){
+          state.zenTimer = setTimeout(switchToZenMode, 30000);
+        }
+        state.inactivityTimer = setTimeout(()=>{ 
+          state.autoPlaying=true;
+          if(state.gameMode === 'view' || state.gameMode === 'zen'){
+            state.isReturningToRealTime = true;
+            state.targetRealTime = getRealTimeHours();
+          }
+        },10000);
+      }
+    });
+
+    clockHand.addEventListener('keydown',(e)=>{
+      if(e.key==='ArrowRight'){ setTime(state.time + 0.25); state.autoPlaying=false; state.isReturningToRealTime=false; }
+      if(e.key==='ArrowLeft'){ setTime(state.time - 0.25); state.autoPlaying=false; state.isReturningToRealTime=false; }
+    });
+
+    document.addEventListener('keydown',(e)=>{
+      if(e.key === 'r' || e.key === 'R'){
+        setTime(state.time + 12);
+        state.autoPlaying = false;
+        state.isReturningToRealTime = false;
+        
+        state.lastRKeyTime = Date.now();
+      }
+    });
+
+    function updateScene(hour){ updateSky(hour); placeSunMoon(hour); updateStars(hour);
+      if((hour<5 || hour>=20)) startMeteorLoop(); else stopMeteorLoop(); }
+
+    let lastNow = performance.now();
+    function animate(now){ const dt = now - lastNow; lastNow = now;
+      
+      if(state.gameMode === 'endless' && state.gameActive && state.gameStartTime > 0){
+        const elapsed = Math.floor((Date.now() - state.gameStartTime) / 1000);
+        const mins = Math.floor(elapsed / 60);
+        const secs = elapsed % 60;
+        timeSeconds.textContent = String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+      } else {
+        const nowDate = new Date();
+        timeSeconds.textContent = String(nowDate.getSeconds()).padStart(2,'0')+'"';
+      }
+      
+      if(state.gameMode === 'view' && state.viewModeStartTime > 0){
+        const elapsed = Math.floor((Date.now() - state.viewModeStartTime) / 1000);
+        const total = state.viewModeTotalTime + elapsed;
+      }
+
+      if(state.isReturningToRealTime){
+        const realHours = getRealTimeHours();
+        state.targetRealTime = realHours;
+        const diff = realHours - state.time;
+        const absDiff = Math.abs(diff);
+        if(absDiff < 0.01){
+          setTime(realHours);
+          state.isReturningToRealTime = false;
+        } else {
+          const angularVelocity = 0.25 * Math.PI;
+          const hoursPerSecond = (angularVelocity / (Math.PI * 2)) * 24;
+          let delta = hoursPerSecond * (dt / 1000);
+          delta = clamp(delta, -absDiff, absDiff);
+          if(diff > 0) delta = Math.abs(delta);
+          else delta = -Math.abs(delta);
+          setTime(state.time + delta);
+        }
+      } else if(state.gameMode === 'endless'){
+        if(state.autoPlaying && !state.isDragging){
+          state.time += (dt/1000) * (0.02);
+          if(state.time>=24) state.time-=24;
+          setHandByTime(state.time);
+          timeBig.textContent = formatTime(state.time);
+          updateScene(state.time);
+        }
+      }
+      updateOrbs();
+      requestAnimationFrame(animate);
+    }
+
+    modeBtn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      modeMenu.classList.toggle('show');
+    });
+
+    modeMenu.querySelectorAll('.dropdown-item').forEach(item=>{
+      item.addEventListener('click',(e)=>{
+        e.stopPropagation();
+        setGameMode(item.dataset.mode);
+        modeMenu.classList.remove('show');
+      });
+    });
+
+    document.addEventListener('click',(e)=>{
+      if(!modeBtn.contains(e.target) && !modeMenu.contains(e.target)){
+        modeMenu.classList.remove('show');
+      }
+    });
+
+    difficultyBtn.addEventListener('click',()=>{
+      state.difficulty = state.difficulty==='easy' ? 'hard' : 'easy';
+      difficultyBtn.textContent = state.difficulty==='easy' ? '简单' : '困难';
+      difficultyBtn.classList.toggle('active', state.difficulty==='hard');
+      if(state.gameActive){
+        startOrbSpawn();
+      }
+    });
+
+    document.addEventListener('wheel', (e)=>{
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? -0.05 : 0.05;
+      state.radiusScale = clamp(state.radiusScale + delta, 0.3, 2.5);
+      updateScene(state.time);
+    }, {passive: false});
+
+    /* 音乐仅在游戏开始后播放，首屏不播 */
+
+    initLives();
+    loadAchievements();
+    spawnStars();
+    setGameMode('view');
+    state.inactivityTimer = setTimeout(()=>{ state.autoPlaying=true; },10000);
+    requestAnimationFrame(animate);
+    window.addEventListener('resize',()=>{ updateScene(state.time); });
+
+    window.__setTime = setTime;
+  </script>
+</body>
+</html>

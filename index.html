@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>小王子星球 — 治愈之旅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    /* ===== CSS 变量 ===== */
+    :root{
+      --color-bg: #FDF8F3;
+      --color-bg-secondary: #F7E8D5;
+      --color-bg-tertiary: #FFF5EB;
+      --color-accent-1: #E8A87C;
+      --color-accent-2: #C38D9E;
+      --color-accent-3: #85CDCA;
+      --color-text: #5D4E37;
+      --color-text-secondary: #8B7355;
+      --color-text-light: #A89880;
+      --color-text-white: #FFFFFF;
+      --color-border: rgba(93,78,55,0.08);
+      --shadow-soft: 0 4px 20px rgba(93,78,55,0.08);
+      --shadow-medium: 0 8px 32px rgba(93,78,55,0.12);
+      --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px;
+      --font-serif: 'Noto Serif SC','Source Han Serif SC','SimSun',serif;
+      --font-sans: 'Noto Sans SC','Source Han Sans SC','Microsoft YaHei',sans-serif;
+      --transition-fast: 0.2s cubic-bezier(0.4,0,0.2,1);
+      --transition-normal: 0.4s cubic-bezier(0.4,0,0.2,1);
+      --transition-slow: 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{width:100%;height:100%;overflow:hidden;background:#030611;font-family:var(--font-sans);user-select:none;-webkit-user-select:none}
+    input,textarea{user-select:text;-webkit-user-select:text}
+
+    /* ===== 音乐按钮（全局固定） ===== */
+    .music-btn{
+      position:fixed;top:16px;right:20px;z-index:9999;width:40px;height:40px;
+      border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.35);
+      backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+      font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:all 0.3s ease;user-select:none;line-height:1;
+    }
+    .music-btn:hover{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.5)}
+
+    /* ===== 层级容器 ===== */
+    .layer{
+      position:fixed;top:0;left:0;width:100%;height:100%;
+      opacity:0;pointer-events:none;
+      transition:opacity 0.8s cubic-bezier(0.4,0,0.2,1),transform 0.8s cubic-bezier(0.4,0,0.2,1);
+      transform:scale(0.97);
+    }
+    .layer.active{opacity:1;pointer-events:auto;transform:scale(1)}
+    .layer.fading-out{opacity:0;transform:scale(1.03);pointer-events:none}
+
+    /* ================================================================
+       LAYER 1 — 入口层
+       ================================================================ */
+    #layer-entrance{background:linear-gradient(180deg,#04121a 0%,#12283d 100%)}
+    .stars-container{position:absolute;inset:0;pointer-events:none}
+    .star-dot{position:absolute;border-radius:50%;background:#fff;animation:twinkle ease-in-out infinite alternate}
+    @keyframes twinkle{from{opacity:0.3;transform:scale(0.8)}to{opacity:1;transform:scale(1.2)}}
+
+    .entrance-content{
+      position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      display:flex;flex-direction:column;align-items:center;text-align:center;z-index:1;
+    }
+    .entrance-content h1{
+      font-family:var(--font-serif);font-size:2.2rem;color:#fff;
+      text-shadow:0 2px 20px rgba(232,168,124,0.3);letter-spacing:0.1em;margin:32px 0 12px;
+    }
+    .entrance-content .subtitle{font-size:0.95rem;color:rgba(255,255,255,0.65);margin-bottom:40px}
+
+    /* 星球 */
+    .planet-wrap{position:relative;width:200px;height:200px}
+    .planet-body{
+      width:160px;height:160px;border-radius:50%;
+      background:linear-gradient(135deg,#E8A87C 0%,#C38D9E 50%,#85CDCA 100%);
+      position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      box-shadow:0 0 60px rgba(232,168,124,0.4),0 0 120px rgba(195,141,158,0.2),inset -20px -20px 40px rgba(0,0,0,0.15);
+      animation:planetSpin 25s linear infinite;overflow:hidden;
+    }
+    .planet-body::before{
+      content:'';position:absolute;width:200%;height:200%;top:-50%;left:-50%;
+      background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.15) 0%,transparent 50%),
+                 radial-gradient(circle at 70% 60%,rgba(0,0,0,0.08) 0%,transparent 40%);
+      animation:surfMove 30s linear infinite;
+    }
+    .planet-ring{
+      position:absolute;top:50%;left:50%;width:250px;height:52px;
+      border:2px solid rgba(232,168,124,0.4);border-radius:50%;
+      transform:translate(-50%,-50%) rotateX(75deg);
+      animation:ringBeat 4s ease-in-out infinite;
+    }
+    .planet-ring::before{
+      content:'';position:absolute;top:50%;left:50%;width:232px;height:44px;
+      border:1px solid rgba(195,141,158,0.3);border-radius:50%;transform:translate(-50%,-50%);
+    }
+    .planet-moon{
+      position:absolute;width:20px;height:20px;border-radius:50%;
+      background:linear-gradient(135deg,#FFF5EB,#F7E8D5);box-shadow:0 0 15px rgba(255,245,235,0.5);
+      top:50%;left:50%;margin-top:-10px;margin-left:-10px;
+      animation:moonOrbit 12s linear infinite;
+    }
+    .planet-prince{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:28px;opacity:0.9;z-index:2;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.3))}
+
+    @keyframes planetSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+    @keyframes surfMove{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes ringBeat{0%,100%{opacity:0.6}50%{opacity:1}}
+    @keyframes moonOrbit{0%{transform:rotate(0deg) translateX(95px) rotate(0deg)}100%{transform:rotate(360deg) translateX(95px) rotate(-360deg)}}
+
+    .btn-explore{
+      padding:14px 48px;border:2px solid rgba(255,255,255,0.8);border-radius:24px;
+      background:transparent;color:#fff;font-family:var(--font-sans);font-size:1rem;
+      cursor:pointer;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);letter-spacing:0.15em;
+    }
+    .btn-explore:hover{background:#fff;color:#5D4E37;box-shadow:0 4px 20px rgba(255,255,255,0.3);transform:translateY(-2px)}
+
+    /* 流星 */
+    .meteor-line{
+      position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;
+      animation:meteorShoot linear forwards;pointer-events:none;z-index:0;
+    }
+    @keyframes meteorShoot{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(-80px,300px) scale(0)}}
+
+    /* ================================================================
+       LAYER 2 — 治愈鸡汤层
+       ================================================================ */
+    #layer-quotes{
+      background:linear-gradient(135deg,var(--color-bg-secondary) 0%,rgba(195,141,158,0.2) 100%);
+    }
+    #layer-quotes canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    #layer-quotes .bg-img{
+      position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;
+      opacity:0.25;mix-blend-mode:soft-light;z-index:0;pointer-events:none;
+    }
+    .quotes-content{
+      position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
+      justify-content:center;height:100%;text-align:center;padding:20px;
+    }
+    .quotes-greeting{
+      font-family:var(--font-serif);font-size:1.1rem;color:var(--color-text-secondary);
+      letter-spacing:0.05em;margin-bottom:24px;
+    }
+    .quotes-text{
+      font-family:var(--font-serif);font-size:clamp(1.3rem,3.5vw,2rem);color:var(--color-text);
+      text-shadow:0 2px 12px rgba(255,255,255,0.6);max-width:700px;min-height:3em;line-height:1.7;
+    }
+    .type-cursor{color:var(--color-accent-1);font-weight:300;margin-left:2px;animation:blink 1s step-end infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+    .quotes-actions{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap;justify-content:center}
+    .btn-ghost{
+      padding:8px 22px;background:rgba(255,255,255,0.35);border:1px solid var(--color-border);
+      border-radius:var(--radius-lg);font-family:var(--font-sans);font-size:0.9rem;
+      color:var(--color-text-secondary);cursor:pointer;transition:var(--transition-fast);
+    }
+    .btn-ghost:hover{background:rgba(255,255,255,0.6);transform:translateY(-2px)}
+    .btn-ghost:disabled{opacity:0.5;pointer-events:none}
+
+    .btn-enter-game{
+      margin-top:36px;padding:16px 56px;border:none;border-radius:24px;
+      background:linear-gradient(135deg,var(--color-accent-1),var(--color-accent-2));
+      color:#fff;font-family:var(--font-sans);font-size:1.1rem;cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.4,0,0.2,1);letter-spacing:0.1em;
+    }
+    .btn-enter-game:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(232,168,124,0.35)}
+
+    /* 鼠标拖尾 */
+    .trail-dot{
+      position:absolute;border-radius:50%;pointer-events:none;z-index:2;
+      transition:opacity 1s ease,transform 1s ease;
+    }
+
+    /* ================================================================
+       LAYER 3 — 核心层：游戏
+       ================================================================ */
+    #layer-game{background:#030611;display:flex;flex-direction:column}
+    #layer-game.active{display:flex}
+    .game-full{flex:1;position:relative}
+    .game-full iframe{width:100%;height:100%;border:none}
+
+    /* 聊天已移到游戏内 icon-btn-row */
+
+    /* 聊天弹窗（居中） */
+    .chat-overlay{
+      position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.55);
+      display:flex;align-items:center;justify-content:center;
+      opacity:0;pointer-events:none;transition:opacity 0.35s ease;
+    }
+    .chat-overlay.open{opacity:1;pointer-events:auto}
+    .chat-dialog{
+      background:rgba(30,25,40,0.96);border:1px solid rgba(255,255,255,0.1);
+      border-radius:20px;padding:32px 28px;max-width:440px;width:90%;text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,0.5);position:relative;
+      transform:translateY(12px);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .chat-overlay.open .chat-dialog{transform:translateY(0)}
+    .chat-dialog h3{font-family:var(--font-serif);font-size:1.2rem;color:#fff;margin-bottom:18px}
+    .chat-dialog .close-btn{
+      position:absolute;top:12px;right:16px;width:28px;height:28px;border-radius:50%;
+      border:1px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);
+      cursor:pointer;font-size:14px;transition:all 0.2s ease;
+    }
+    .chat-dialog .close-btn:hover{background:rgba(255,255,255,0.1);color:#fff}
+
+    /* 心情选择器 */
+    .mood-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+    .mood-dot{
+      padding:6px 12px;border:2px solid transparent;border-radius:20px;
+      background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.65);
+      font-size:0.85rem;cursor:pointer;transition:var(--transition-fast);font-family:var(--font-sans);
+    }
+    .mood-dot:hover{border-color:var(--color-accent-1);transform:scale(1.06)}
+    .mood-dot.picked{border-color:var(--color-accent-1);background:rgba(232,168,124,0.2);color:#fff;font-weight:500}
+
+    .chat-dialog textarea{
+      width:100%;min-height:90px;padding:12px;border-radius:14px;
+      border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);
+      color:#fff;font-size:0.9rem;resize:none;outline:none;font-family:var(--font-serif);
+      transition:border-color 0.2s ease;
+    }
+    .chat-dialog textarea:focus{border-color:rgba(232,168,124,0.4)}
+    .chat-dialog textarea::placeholder{color:rgba(255,255,255,0.2)}
+    .btn-send-msg{
+      margin-top:12px;padding:10px 36px;border:none;border-radius:20px;
+      background:var(--color-accent-1);color:#fff;font-size:0.95rem;cursor:pointer;
+      transition:all 0.2s ease;font-family:var(--font-sans);
+    }
+    .btn-send-msg:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .btn-send-msg:disabled{opacity:0.4;cursor:not-allowed}
+
+    .ai-reply{
+      margin-top:14px;padding:14px 16px;border-radius:14px;
+      background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.8);
+      font-family:var(--font-serif);font-size:0.9rem;line-height:1.7;display:none;
+    }
+    .ai-reply.show{display:block;animation:fadeUp 0.4s ease}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* 解锁按钮 — 浮动覆盖，最高层级不被遮挡 */
+    .btn-unlock-overlay{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none}
+    .btn-unlock-overlay .btn-unlock{pointer-events:auto;padding:12px 36px;border:2px solid var(--color-accent-3);border-radius:24px;background:rgba(0,0,0,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--color-accent-3);font-family:var(--font-sans);font-size:0.95rem;cursor:pointer;letter-spacing:0.1em;opacity:0;transition:all 0.5s cubic-bezier(0.4,0,0.2,1);transform:translateY(10px)}
+    .btn-unlock-overlay .btn-unlock.ready{opacity:1;transform:translateY(0);animation:unlockPulse 2s ease-in-out infinite}
+    .btn-unlock-overlay .btn-unlock.ready:hover{background:rgba(133,205,202,0.35);color:#fff;box-shadow:0 4px 24px rgba(133,205,202,0.5)}
+    @keyframes unlockPulse{0%,100%{box-shadow:0 0 8px rgba(133,205,202,0.2)}50%{box-shadow:0 0 24px rgba(133,205,202,0.5)}}
+
+    /* ================================================================
+       LAYER 4 — 天空
+       ================================================================ */
+    #layer-sky iframe{width:100%;height:100%;border:none}
+    .btn-back-sky{
+      position:absolute;top:16px;left:16px;z-index:100;padding:8px 18px;
+      border-radius:20px;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.4);
+      color:#fff;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;
+    }
+    .btn-back-sky:hover{background:rgba(255,255,255,0.15)}
+
+    /* ===== 响应式 ===== */
+    @media(max-width:600px){
+      .entrance-content h1{font-size:1.6rem}
+      .chat-dialog{padding:24px 16px}
+      .mood-dot{padding:5px 10px;font-size:0.78rem}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 全局音乐 ===== -->
+  <audio id="bgm" src="audio.mp3" loop preload="auto"></audio>
+  <button class="music-btn" id="music-btn" title="音乐">🔇</button>
+
+  <!-- ==============================
+       LAYER 1: 入口层
+       ============================== -->
+  <div class="layer active" id="layer-entrance">
+    <div class="stars-container" id="stars-entrance"></div>
+    <div class="entrance-content">
+      <div class="planet-wrap">
+        <div class="planet-body"><div class="planet-prince">🤴</div></div>
+        <div class="planet-ring"></div>
+        <div class="planet-moon"></div>
+      </div>
+      <h1>小王子星球</h1>
+      <p class="subtitle">每个人的心里都住着一个小王子</p>
+      <button class="btn-explore" id="btn-explore">Explore</button>
+    </div>
+  </div>
+
+  <!-- ==============================
+       LAYER 2: 鸡汤层
+       ============================== -->
+  <div class="layer" id="layer-quotes">
+    <canvas id="quotes-canvas"></canvas>
+    <img class="bg-img" src="images/长河山丘远景.png" alt="" />
+    <div class="quotes-content">
+      <div class="quotes-greeting" id="quotes-greeting">早安，愿今天温柔待你</div>
+      <div class="quotes-text" id="quotes-text"></div>
+      <div class="quotes-actions" id="quotes-actions">
+        <button class="btn-ghost" id="btn-prev">上一条</button>
+        <button class="btn-ghost" id="btn-next">下一条</button>
+        <button class="btn-ghost" id="btn-screenshot">截图留念</button>
+      </div>
+      <button class="btn-enter-game" id="btn-enter-game">进 入 游 戏</button>
+    </div>
+  </div>
+
+  <!-- ==============================
+       LAYER 3: 核心层 — 游戏
+       ============================== -->
+  <div class="layer" id="layer-game">
+    <div class="game-full">
+      <iframe src="about:blank" id="game-iframe" allow="autoplay"></iframe>
+      <div class="btn-unlock-overlay"><button class="btn-unlock" id="btn-unlock-sky">🚀 天空有多高</button></div>
+    </div>
+  </div>
+
+  <!-- AI 聊天弹窗 -->
+  <div class="chat-overlay" id="chat-overlay">
+    <div class="chat-dialog">
+      <button class="close-btn" id="chat-close">✕</button>
+      <h3>🌙 心事树洞</h3>
+      <div class="mood-row" id="mood-row">
+        <button class="mood-dot picked" data-mood="平静" data-desc="用户感到平静安宁">😊 平静</button>
+        <button class="mood-dot" data-mood="难过" data-desc="用户感到难过伤心">😢 难过</button>
+        <button class="mood-dot" data-mood="焦虑" data-desc="用户感到焦虑不安">😰 焦虑</button>
+        <button class="mood-dot" data-mood="愤怒" data-desc="用户感到愤怒委屈">😤 愤怒</button>
+        <button class="mood-dot" data-mood="孤独" data-desc="用户感到孤独寂寞">😔 孤独</button>
+      </div>
+      <textarea id="chat-textarea" placeholder="写下你此刻的烦恼……" maxlength="300"></textarea>
+      <button class="btn-send-msg" id="chat-submit">倾 诉</button>
+      <div class="ai-reply" id="ai-reply"></div>
+    </div>
+  </div>
+
+  <!-- ==============================
+       LAYER 4: 天空层
+       ============================== -->
+  <div class="layer" id="layer-sky">
+    <button class="btn-back-sky" id="btn-back-sky">← 返回游戏</button>
+    <iframe src="about:blank" id="sky-iframe" allow="autoplay"></iframe>
+  </div>
+
+  <script>
+  (function(){
+    'use strict';
+
+    /* ================================================================
+       鸡汤数据
+       ================================================================ */
+    const QUOTES = [
+      '愿你在每一个清晨醒来，都能感受到这个世界依然温柔地爱着你。',
+      '别害怕走得慢，只要你在向前，每一步都算数。',
+      '你不需要成为别人眼中的完美，你只需要成为自己心中的完整。',
+      '今天的烦恼，到了明天就是故事；今年的遗憾，到了明年就是礼物。',
+      '像云朵一样柔软，像阳光一样温暖，像风一样自由。',
+      '生活的裂缝，是光照进来的地方。',
+      '你比自己想象中更坚强，比昨天更值得被爱。',
+      '每一滴眼泪都是心灵在说话，倾听它，然后温柔地放下。',
+      '世界上有一种英雄主义，就是看清生活的真相之后，依然热爱生活。',
+      '累了就停下来，看看天空，看看花开，看看自己走了多远。',
+      '你不必追赶任何人，每个人都有自己的时区。',
+      '温柔地对待自己，就像对待一个刚刚学会走路的孩子。',
+      '风会记得每一朵花的香，时光会记得每一个努力的你。',
+      '把期待降到最低，把依赖变少，你会过得更好。',
+      '与其仰望星空，不如做自己的星星，哪怕微弱，也在发光。',
+      '所有的失去，都会以另一种方式归来。',
+      '允许自己偶尔摆烂，允许自己偶尔不完美，允许自己只是一个普通人。',
+      '当你觉得撑不住的时候，其实你已经撑了很久了。',
+      '月亮不会奔你而来，星星也不会，但你会奔向更好的自己。',
+      '那些无人问津的日子里，正是你悄悄变好的时候。',
+      '生活不是为了赶路，而是为了感受路。',
+      '总有一束光，会穿过黑暗，照进你的世界。',
+      '你不必每天都快乐，但你要记得，快乐是一种选择。',
+      '每一次心碎，都是为了给更温柔的东西腾出空间。',
+      '今天的不开心就到此为止，明天依然光芒万丈。',
+      '做自己，因为别人都有人做了。',
+      '河流之所以能到达大海，是因为它懂得绕过障碍。',
+      '学会与自己的焦虑共处，就像与一个老朋友握手言和。',
+      '生命中最好的礼物，往往是那些你未曾期待却悄然降临的温暖。',
+      '即使今天乌云密布，太阳依然在云层之上闪耀。',
+      '你是一本书，有些章节精彩，有些章节平淡，但每一页都属于你。',
+      '所谓的成长，就是学会把哭声调成静音的过程。',
+      '一个人知道自己为什么而活，就可以忍受任何一种生活。',
+      '愿你眼里有星辰，身边有微风，心中有暖阳。',
+      '不要因为走得太远，而忘记为什么出发。',
+      '如果你累了，学会休息，而不是放弃。',
+      '这世间最温柔的词，莫过于"慢慢来"。',
+      '把身体照顾好，把喜欢的事做好，把重要的人待好，你要的一切都在路上。',
+      '真正的释怀，不是忘记，而是当别人再提起时，你心里不再有波澜。',
+      '万物皆有裂痕，那是光照进来的地方。',
+      '人生是一场修行，修的是心，行的是路。',
+      '心若计较，处处都是怨言；心若放宽，时时都是春天。',
+      '留一份沉默给自己，在沉默中修炼沉淀。',
+      '山有顶峰，湖有彼岸，在人生漫漫长途中，万物皆有回转。',
+      '你给世界一个什么姿态，世界将还你一个什么样的人生。',
+      '有时候，我们做出的最艰难的决定，最终成为我们做过的最漂亮的事。',
+      '愿所有梦见远方的人，心有惊雷，生似静湖。',
+      '星光不问赶路人，时光不负有心人。',
+      '你要相信，这个世界上真的有人过着你想要的生活。',
+      '所谓无底深渊，下去，也是前程万里。',
+      '人生就像一杯茶，不会苦一辈子，但总会苦一阵子。',
+      '与其在意别人的背弃和不善，不如经营自己的尊严和美好。',
+      '最好的状态是：眼里写满了故事，脸上却不见风霜。',
+      '把日子过成诗，简单而精致。',
+      '心存阳光，必有诗和远方；心中有爱，何惧人生荒凉。',
+      '温柔是人间宝藏，愿你被世界温柔以待。',
+      '有趣的人生，一半是山川湖海，一半是烟火日常。',
+      '答案都在路上，自由都在风里。',
+      '爱自己是终身浪漫的开始。',
+      '不必太纠结于当下，也不必太忧虑于未来。',
+      '人生没有白走的路，每一步都算数。'
+    ];
+
+    /* ================================================================
+       配置
+       ================================================================ */
+    const API_KEY = 'sk-37c46934654e49d7afd43cd17de26226';
+    const API_URL = 'https://api.deepseek.com/v1/chat/completions';
+    const UNLOCK_AT = 15;
+
+    /* ================================================================
+       DOM refs
+       ================================================================ */
+    const $ = s => document.querySelector(s);
+
+    /* ---- 全局 ---- */
+    const bgm = $('#bgm');
+    const musicBtn = $('#music-btn');
+
+    /* ---- Layer 1 ---- */
+    const l1 = $('#layer-entrance');
+    const starsEntrance = $('#stars-entrance');
+
+    /* ---- Layer 2 ---- */
+    const l2 = $('#layer-quotes');
+    const quotesCanvas = $('#quotes-canvas');
+    const quotesText = $('#quotes-text');
+    const quotesGreeting = $('#quotes-greeting');
+    const quotesActions = $('#quotes-actions');
+    const btnPrev = $('#btn-prev');
+    const btnNext = $('#btn-next');
+    const btnScreenshot = $('#btn-screenshot');
+
+    /* ---- Layer 3 ---- */
+    const l3 = $('#layer-game');
+    const gameIframe = $('#game-iframe');
+    const btnUnlockSky = $('#btn-unlock-sky');
+
+    /* ---- Chat overlay ---- */
+    const chatOverlay = $('#chat-overlay');
+    const chatTextarea = $('#chat-textarea');
+    const chatSubmitBtn = $('#chat-submit');
+    const aiReply = $('#ai-reply');
+    const moodBtns = document.querySelectorAll('#mood-row .mood-dot');
+
+    /* ---- Layer 4 ---- */
+    const l4 = $('#layer-sky');
+    const skyIframe = $('#sky-iframe');
+
+    /* ================================================================
+       全局音乐
+       ================================================================ */
+    let musicPlaying = false;
+    musicBtn.addEventListener('click', () => {
+      if (musicPlaying) {
+        bgm.pause();
+        musicBtn.textContent = '🔇';
+      } else {
+        bgm.play().catch(() => {});
+        musicBtn.textContent = '🔊';
+      }
+      musicPlaying = !musicPlaying;
+    });
+    // 首次用户交互后尝试播放
+    document.addEventListener('click', function tryPlay(){ bgm.play().catch(()=>{}); }, {once:true});
+
+    /* ================================================================
+       层级切换
+       ================================================================ */
+    let currentLayer = 'entrance';
+    function goLayer(from, to){
+      const fromEl = document.getElementById('layer-' + from);
+      const toEl = document.getElementById('layer-' + to);
+      if(!fromEl || !toEl) return;
+      fromEl.classList.add('fading-out');
+      fromEl.classList.remove('active');
+      setTimeout(() => {
+        fromEl.classList.remove('fading-out');
+        toEl.classList.add('active');
+        currentLayer = to;
+      }, 400);
+    }
+
+    /* ================================================================
+       Layer 1: 星星 & 流星
+       ================================================================ */
+    function spawnStars(container, count){
+      for(let i=0;i<count;i++){
+        const s = document.createElement('div');
+        s.className = 'star-dot';
+        const sz = Math.random()*3+1;
+        Object.assign(s.style,{
+          width:sz+'px',height:sz+'px',
+          left:Math.random()*100+'%',top:Math.random()*100+'%',
+          animationDelay:Math.random()*3+'s',
+          animationDuration:(Math.random()*2+1.5)+'s'
+        });
+        container.appendChild(s);
+      }
+    }
+    function spawnMeteors(layerEl){
+      setInterval(()=>{
+        if(currentLayer!=='entrance') return;
+        const m = document.createElement('div');
+        m.className = 'meteor-line';
+        Object.assign(m.style,{
+          left:(Math.random()*70+10)+'%',top:(Math.random()*40)+'%',
+          animationDuration:(Math.random()*1.5+1)+'s'
+        });
+        layerEl.appendChild(m);
+        setTimeout(()=>m.remove(),2500);
+      }, 4000+Math.random()*3000);
+    }
+
+    /* ================================================================
+       Layer 2: 鸡汤 — 粒子Canvas
+       ================================================================ */
+    let canvasAnimId = null;
+    function initQuotesCanvas(){
+      const canvas = quotesCanvas;
+      const ctx = canvas.getContext('2d');
+      const COLORS = ['rgba(255,255,255,0.6)','rgba(232,168,124,0.4)','rgba(195,141,158,0.3)'];
+      let particles=[], mouseX=-999, mouseY=-999;
+
+      function resize(){canvas.width=l2.clientWidth;canvas.height=l2.clientHeight}
+      resize();
+      window.addEventListener('resize',resize);
+
+      for(let i=0;i<50;i++){
+        particles.push({
+          x:Math.random()*canvas.width, y:Math.random()*canvas.height,
+          r:Math.random()*3+2, c:COLORS[Math.floor(Math.random()*COLORS.length)],
+          sp:Math.random()*0.5+0.25, off:Math.random()*Math.PI*2,
+          sw:Math.random()*0.008+0.004, sa:Math.random()*25+15
+        });
+      }
+
+      l2.addEventListener('mousemove',e=>{const r=l2.getBoundingClientRect();mouseX=e.clientX-r.left;mouseY=e.clientY-r.top});
+      l2.addEventListener('mouseleave',()=>{mouseX=-999;mouseY=-999});
+
+      function tick(){
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        for(const p of particles){
+          let dx=p.x-mouseX, dy=p.y-mouseY;
+          if(Math.sqrt(dx*dx+dy*dy)<120){p.x+=Math.cos(Math.atan2(dy,dx))*0.3;p.y+=Math.sin(Math.atan2(dy,dx))*0.3}
+          p.y-=p.sp; p.off+=p.sw; p.x+=Math.sin(p.off)*0.3;
+          if(p.y<-10){p.y=canvas.height+10;p.x=Math.random()*canvas.width}
+          if(p.x<0)p.x=canvas.width;if(p.x>canvas.width)p.x=0;
+          ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.c;ctx.fill();
+        }
+        canvasAnimId=requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    /* ================================================================
+       Layer 2: 打字机效果
+       ================================================================ */
+    let typeTimer=null, cooldown=false, quoteIdx=Math.floor(Math.random()*QUOTES.length);
+    function typeWriter(el,text,speed){
+      speed=speed||70;el.innerHTML='';
+      const cursor=document.createElement('span');cursor.className='type-cursor';cursor.textContent='|';el.appendChild(cursor);
+      let i=0;
+      typeTimer=setInterval(()=>{
+        if(i<text.length){el.insertBefore(document.createTextNode(text.charAt(i)),cursor);i++}
+        else{clearInterval(typeTimer);typeTimer=null;cursor.style.animation='blink 1s step-end infinite'}
+      },speed);
+    }
+    function showQuote(idx){
+      if(cooldown)return;cooldown=true;
+      if(idx<0)idx=QUOTES.length-1;if(idx>=QUOTES.length)idx=0;quoteIdx=idx;
+      if(typeTimer){clearInterval(typeTimer);typeTimer=null}
+      typeWriter(quotesText,QUOTES[quoteIdx]);
+      setTimeout(()=>{cooldown=false},300);
+    }
+
+    /* 截图 */
+    async function doScreenshot(){
+      if(typeof html2canvas==='undefined'){alert('截图功能加载中，请稍后再试');return}
+      const btns=l2.querySelectorAll('.quotes-actions,.btn-enter-game');
+      btns.forEach(b=>b.style.visibility='hidden');
+      try{
+        const c=await html2canvas(l2,{backgroundColor:null,scale:2,useCORS:true,allowTaint:true});
+        const a=document.createElement('a');a.download='治愈鸡汤_'+Date.now()+'.png';a.href=c.toDataURL('image/png');a.click();
+      }catch(e){console.error(e)}
+      finally{btns.forEach(b=>b.style.visibility='visible')}
+    }
+
+    /* 鼠标拖尾 */
+    function initTrail(){
+      const trail=[];
+      l2.addEventListener('mousemove',e=>{
+        const r=l2.getBoundingClientRect();
+        const p=document.createElement('div');p.className='trail-dot';
+        const sz=Math.random()*4+4;
+        Object.assign(p.style,{left:(e.clientX-r.left)+'px',top:(e.clientY-r.top)+'px',width:sz+'px',height:sz+'px',
+          background:'rgba(232,168,124,'+(Math.random()*0.35+0.25)+')',borderRadius:'50%',pointerEvents:'none',zIndex:'2',
+          transition:'opacity 1s ease,transform 1s ease',mixBlendMode:'screen'});
+        l2.appendChild(p);trail.push(p);
+        requestAnimationFrame(()=>{p.style.opacity='0';p.style.transform='translateY(-20px) scale(0)'});
+        setTimeout(()=>{p.remove();const i=trail.indexOf(p);if(i>-1)trail.splice(i,1)},1100);
+        if(trail.length>18){const o=trail.shift();if(o&&o.parentNode)o.remove()}
+      });
+    }
+
+    /* 时间问候 */
+    function updateGreeting(){
+      const h=new Date().getHours();
+      if(h>=5&&h<11)return'早安，愿今天温柔待你';if(h>=11&&h<14)return'午安，记得给自己片刻休息';
+      if(h>=14&&h<18)return'下午好，阳光正好';if(h>=18&&h<22)return'晚上好，卸下一天的疲惫吧';
+      return'夜深了，愿好梦与你相伴';
+    }
+
+    /* ================================================================
+       Layer 3: 聊天弹窗
+       ================================================================ */
+    let selectedMood = { mood:'平静', desc:'用户感到平静安宁' };
+    moodBtns.forEach(b=>{
+      b.addEventListener('click',()=>{
+        moodBtns.forEach(m=>m.classList.remove('picked'));
+        b.classList.add('picked');
+        selectedMood={mood:b.dataset.mood,desc:b.dataset.desc};
+      });
+    });
+
+    function openChat(){chatOverlay.classList.add('open');chatTextarea.focus()}
+    function closeChat(){chatOverlay.classList.remove('open');aiReply.classList.remove('show');aiReply.textContent=''}
+    $('#chat-close').addEventListener('click',closeChat);
+    chatOverlay.addEventListener('click',e=>{if(e.target===chatOverlay)closeChat()});
+
+    async function sendChat(){
+      const text=chatTextarea.value.trim();if(!text)return;
+      chatSubmitBtn.disabled=true;chatSubmitBtn.textContent='发送中…';
+      aiReply.classList.remove('show');
+      const prompt='你是一位温柔的心理咨询师。用户当前心情：'+selectedMood.desc+'。请用不超过50字的中文回复，温暖、治愈、紧贴烦恼，像知心朋友一样。不要输出任何解释、前缀或格式标记，只输出回复正文。';
+      try{
+        const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+API_KEY},
+          body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:prompt},{role:'user',content:text}],max_tokens:80,temperature:0.9})});
+        if(!r.ok)throw new Error('API '+r.status);
+        const d=await r.json();
+        let reply=(d.choices&&d.choices[0]&&d.choices[0].message)?d.choices[0].message.content.trim():'';
+        if(reply.length>50)reply=reply.substring(0,50);
+        aiReply.textContent=reply;aiReply.classList.add('show');
+        chatTextarea.value='';
+      }catch(e){
+        aiReply.textContent='网络不太稳定，请稍后再试。但无论如何，我都在这里陪着你。🌙';
+        aiReply.classList.add('show');
+      }finally{chatSubmitBtn.disabled=false;chatSubmitBtn.textContent='倾 诉'}
+    }
+    chatSubmitBtn.addEventListener('click',sendChat);
+    chatTextarea.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+
+    /* ================================================================
+       Layer 3: 分数 & 解锁
+       ================================================================ */
+    let skyReady=false, skyTimer=null;
+    window.addEventListener('message',e=>{
+      if(!e.data)return;
+      if(e.data.type==='gameStarted'&&!skyReady){if(!skyTimer)skyTimer=setTimeout(()=>{skyReady=true;btnUnlockSky.classList.add('ready')},10000)}
+      if(e.data.type==='openChat'){openChat();}
+      if(e.data.type==='hideSkyBtn'){btnUnlockSky.style.display='none';}
+      if(e.data.type==='showSkyBtn'){if(skyReady)btnUnlockSky.style.display='';}
+    });
+
+    /* ================================================================
+       全屏
+       ================================================================ */
+    function requestFullscreen(){
+      const el = document.documentElement;
+      if(el.requestFullscreen){ el.requestFullscreen().catch(()=>{}) }
+      else if(el.webkitRequestFullscreen){ el.webkitRequestFullscreen() }
+      else if(el.msRequestFullscreen){ el.msRequestFullscreen() }
+    }
+    // 首次用户交互即全屏
+    let fsOnce = false;
+    document.addEventListener('click',()=>{if(!fsOnce){fsOnce=true;requestFullscreen()}},{once:true});
+
+    /* ================================================================
+       事件绑定
+       ================================================================ */
+    $('#btn-explore').addEventListener('click',()=>{requestFullscreen();showQuote(quoteIdx);goLayer('entrance','quotes')});
+    btnPrev.addEventListener('click',()=>showQuote(quoteIdx-1));
+    btnNext.addEventListener('click',()=>showQuote(quoteIdx+1));
+    btnScreenshot.addEventListener('click',doScreenshot);
+    $('#btn-enter-game').addEventListener('click',()=>{goLayer('quotes','game');if(gameIframe.src.includes('about:blank'))gameIframe.src='princess.html'});
+    btnUnlockSky.addEventListener('click',()=>{if(!skyReady)return;if(skyIframe.src.includes('about:blank'))skyIframe.src='sky.html';goLayer('game','sky')});
+    $('#btn-back-sky').addEventListener('click',()=>goLayer('sky','game'));
+    document.addEventListener('keydown',e=>{
+      if(currentLayer==='entrance'&&e.key==='Enter')$('#btn-explore').click();
+      if(currentLayer==='quotes'&&e.key==='ArrowLeft')showQuote(quoteIdx-1);
+      if(currentLayer==='quotes'&&e.key==='ArrowRight')showQuote(quoteIdx+1);
+    });
+
+    /* ================================================================
+       初始化
+       ================================================================ */
+    spawnStars(starsEntrance,80);
+    spawnMeteors(l1);
+    initQuotesCanvas();
+    initTrail();
+    quotesGreeting.textContent = updateGreeting();
+  })();
+  </script>
+</body>
+</html>
