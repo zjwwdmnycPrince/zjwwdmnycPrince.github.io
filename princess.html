@@ -143,9 +143,63 @@
 
     @media (max-width:720px){.clock-shell{height:min(40vh,280px);width:min(85vw,500px);gap:10px}.mini-clock{width:70px;height:70px}.btn,.dropdown-btn{padding:6px 12px;font-size:0.75rem}.rose-img{width:min(85vw,320px)}}
 
+
+    /* ===== 许愿星 ===== */
+    .wish-stars-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+    .wish-star{
+      position:absolute;pointer-events:auto;cursor:pointer;
+      font-size:24px;filter:drop-shadow(0 0 8px rgba(255,200,50,0.7)) drop-shadow(0 0 16px rgba(255,180,30,0.4));
+      animation:wish-pulse 2.5s ease-in-out infinite;transition:opacity 0.8s ease;
+    }
+    .wish-star:hover{filter:drop-shadow(0 0 14px rgba(255,220,80,1)) drop-shadow(0 0 24px rgba(255,200,50,0.7));transform:scale(1.3)}
+    @keyframes wish-pulse{0%,100%{opacity:0.85;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+    .wish-overlay{
+      position:absolute;inset:0;z-index:45;background:rgba(0,0,0,0.55);
+      display:flex;align-items:center;justify-content:center;
+      opacity:0;pointer-events:none;transition:opacity 0.35s ease;
+    }
+    .wish-overlay.open{opacity:1;pointer-events:auto}
+    .wish-dialog{
+      background:rgba(25,20,35,0.96);border:1px solid rgba(255,215,0,0.2);
+      border-radius:20px;padding:28px 24px;max-width:380px;width:90%;text-align:center;
+      box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(255,200,50,0.1);
+      transform:translateY(12px);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .wish-overlay.open .wish-dialog{transform:translateY(0)}
+    .wish-dialog h3{color:#fff;font-size:1.2rem;margin-bottom:16px;font-family:serif}
+    .wish-input{
+      width:100%;min-height:72px;padding:12px 14px;border-radius:14px;
+      border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.04);
+      color:#fff;font-size:0.9rem;resize:none;outline:none;
+      font-family:inherit;margin-bottom:12px;transition:border-color 0.2s ease;
+    }
+    .wish-input:focus{border-color:rgba(255,215,0,0.4)}
+    .wish-input::placeholder{color:rgba(255,255,255,0.2)}
+    .wish-submit{
+      padding:10px 36px;border:none;border-radius:20px;
+      background:linear-gradient(135deg,rgba(255,200,50,0.4),rgba(255,180,30,0.3));
+      color:#fff;font-size:0.95rem;cursor:pointer;transition:all 0.2s ease;
+    }
+    .wish-submit:hover{filter:brightness(1.15);transform:translateY(-1px)}
+    .wish-close{
+      position:absolute;top:12px;right:16px;width:28px;height:28px;border-radius:50%;
+      border:1px solid rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.6);
+      cursor:pointer;font-size:14px;transition:all 0.2s ease;
+    }
+    .wish-close:hover{background:rgba(255,255,255,0.1);color:#fff}
+    .wish-tooltip{
+      position:absolute;z-index:50;pointer-events:none;opacity:0;
+      background:rgba(0,0,0,0.85);color:#fff;padding:8px 14px;border-radius:12px;
+      font-size:0.85rem;max-width:200px;text-align:center;
+      border:1px solid rgba(255,200,50,0.3);transition:opacity 0.2s ease;
+      transform:translate(-50%,-100%);margin-top:-10px;white-space:pre-wrap;word-break:break-word;
+    }
+    .wish-tooltip.show{opacity:1}
+
     /* 底部装饰图片 */
     .bottom-art{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:auto;max-width:100%;max-height:55vh;z-index:250;pointer-events:none;object-fit:contain}
   </style>
+  <link rel="stylesheet" href="css/game-visuals.css">
 </head>
 <body>
   <div class="scene" id="scene">
@@ -177,7 +231,8 @@
         <div class="icon-btn-row">
           <button class="icon-btn" id="chatGameBtn" title="心事树洞">💬</button>
           <button class="icon-btn" id="achievementsBtn" title="成就">🏆</button>
-          <button class="icon-btn" id="soundBtn" title="声音">🔊</button>
+          <button class="icon-btn" id="wishBtn" title="许愿星" onclick="var o=document.getElementById('wishOverlay');var i=document.getElementById('wishInput');if(o){o.classList.add('open');if(i){i.value='';setTimeout(function(){i.focus()},150)}}event.stopPropagation();">⭐</button>
+          <button class="icon-btn" id="soundBtn" title="声音" onclick="window.soundOn=!window.soundOn;this.textContent=window.soundOn?'🔊':'🔇';this.classList.toggle('muted',!window.soundOn);event.stopPropagation();">🔊</button>
         </div>
       </div>
       <div class="score-panel">
@@ -254,6 +309,23 @@
 
     <img class="bottom-art" src="images/背景.png" alt="" />
 
+
+    <!-- 许愿星层 -->
+    <div class="wish-stars-layer" id="wishStarsLayer"></div>
+
+    <!-- 许愿星弹窗 -->
+    <div class="wish-overlay" id="wishOverlay">
+      <div class="wish-dialog">
+        <button class="wish-close" id="wishClose" onclick="document.getElementById('wishOverlay').classList.remove('open');event.stopPropagation();">✕</button>
+        <h3>⭐ 放飞你的心愿</h3>
+        <textarea class="wish-input" id="wishInput" placeholder="写下你的心愿..." maxlength="100"></textarea>
+        <button class="wish-submit" id="wishSubmit" onclick="var t=document.getElementById('wishInput').value.trim();if(!t)return;var w=[];try{w=JSON.parse(localStorage.getItem('little_prince_wishes')||'[]')}catch(e){}w.unshift({text:t,date:'2026-07-09',isPreset:false});localStorage.setItem('little_prince_wishes',JSON.stringify(w.slice(-40)));document.getElementById('wishOverlay').classList.remove('open');if(window.wishStarManager)window.wishStarManager.refresh();event.stopPropagation();">放飞 ✨</button>
+      </div>
+    </div>
+
+    <!-- 许愿星提示 -->
+    <div class="wish-tooltip" id="wishTooltip"></div>
+
     <div class="game-over-modal" id="gameOverModal" style="display:none">
       <div class="modal-content">
         <h2>游戏结束</h2>
@@ -286,36 +358,13 @@
     const gameOverModal = document.getElementById('gameOverModal');
     const finalScore = document.getElementById('finalScore');
     const bgMusic = document.getElementById('bgMusic');
-    const soundBtn = document.getElementById('soundBtn');
     const chatGameBtn = document.getElementById('chatGameBtn');
-    let soundOn = true;
 
-    /* ===== Web Audio 音效引擎 ===== */
-    let audioCtx = null;
-    function getAudioCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
-
-    function playClickSound(){
-      if(!soundOn) return;
-      try{ const ctx=getAudioCtx(); const o=ctx.createOscillator(); const g=ctx.createGain();
-        o.type='sine'; o.frequency.value=800; g.gain.setValueAtTime(0.08,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.05);
-        o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime); o.stop(ctx.currentTime+0.05); }catch(e){}
-    }
-
-    function playKeySound(){
-      if(!soundOn) return;
-      try{ const ctx=getAudioCtx(); const o=ctx.createOscillator(); const g=ctx.createGain();
-        o.type='sine'; o.frequency.value=500+Math.random()*200; g.gain.setValueAtTime(0.04,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.03);
-        o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime); o.stop(ctx.currentTime+0.03); }catch(e){}
-    }
-
-    /* 全局按钮点击音效 */
-    document.addEventListener('click',function(e){ if(e.target.closest('button')) playClickSound(); });
-    /* 键盘敲击音效 */
-    document.addEventListener('keydown',function(e){ if(!e.target.closest('input,textarea,[contenteditable]')) playKeySound(); });
+    /* 全局音效 - 由 game-sound.js 提供 WAV 播放 */
+    document.addEventListener('click',function(e){ if(e.target.closest('button') && window.playSound) window.playSound('keyboard'); });
+    document.addEventListener('keydown',function(e){ if(window.playSound) window.playSound('keyboard'); });
 
     /* 声音按钮 */
-    soundBtn.addEventListener('click',function(e){ e.stopPropagation(); soundOn=!soundOn; soundBtn.textContent=soundOn?'🔊':'🔇'; soundBtn.classList.toggle('muted',!soundOn);
-      if(soundOn){ if(state.gameMode!=='view') bgMusic.play().catch(()=>{}); } else { bgMusic.pause(); } });
 
     /* 聊天按钮 */
     chatGameBtn.addEventListener('click',function(e){ e.stopPropagation(); try{window.parent.postMessage({type:'openChat'},'*');}catch(e){}});
@@ -407,6 +456,7 @@
       state.lives--;
       updateLives();
       createEdgeFlash(color);
+      if (window.roseWilt) window.roseWilt();
       if(state.lives<=0){
         endGame();
       }
@@ -581,7 +631,7 @@
         scoreText.style.display = 'none';
         difficultyBtn.style.display = 'none';
         achievementsBtn.classList.add('zen');
-        if(soundOn) bgMusic.play().catch(()=>{});
+        if(window.soundOn) bgMusic.play().catch(()=>{});
         try{window.parent.postMessage({type:'gameStarted'},'*');}catch(e){}
         // 禅模式隐藏所有按钮
         document.querySelector('.icon-btn-row').style.display='none';
@@ -602,7 +652,7 @@
         scoreText.style.display = 'block';
         difficultyBtn.style.display = 'block';
         achievementsBtn.classList.remove('zen');
-        if(soundOn) bgMusic.play().catch(()=>{});
+        if(window.soundOn) bgMusic.play().catch(()=>{});
         try{window.parent.postMessage({type:'gameStarted'},'*');}catch(e){}
         // 退出禅模式恢复按钮
         document.querySelector('.icon-btn-row').style.display='';
@@ -614,7 +664,7 @@
         state.viewModeStartTime = Date.now();
         bgMusic.pause();
       } else if(state.gameMode === 'view' && state.viewModeStartTime > 0){
-        if(soundOn) bgMusic.play().catch(()=>{});
+        if(window.soundOn) bgMusic.play().catch(()=>{});
         const elapsed = Math.floor((Date.now() - state.viewModeStartTime) / 1000);
         state.viewModeTotalTime += elapsed;
         state.viewModeStartTime = 0;
@@ -804,6 +854,11 @@
 
         if(collided){
           state.score++;
+          if (window.playSound) {
+            window.playSound('starCatch');
+            if (state.score % 10 === 0) window.playSound('scoreHigh');
+            else window.playSound('score');
+          }
           try { window.parent.postMessage({ type:'score', value:state.score }, '*'); } catch(e) {}
 
           if(orb.isSpaceship && !state.achievements.alien.unlocked){
@@ -1140,6 +1195,42 @@
     window.addEventListener('resize',()=>{ updateScene(state.time); });
 
     window.__setTime = setTime;
+
+    /* 接收父页面消息：暂停/恢复游戏 */
+    var _pausedBeforeSky = false;
+    window.addEventListener('message', function(e) {
+      if (!e.data) return;
+      if (e.data.type === 'pauseGame') {
+        console.log('[game] Pausing for sky layer');
+        _pausedBeforeSky = state.gameActive;
+        state.gameActive = false;
+        state.autoPlaying = false;
+        clearInterval(state.orbSpawnTimer);
+        clearInterval(state.colorSwitchTimer);
+        bgMusic.pause();
+      }
+      if (e.data.type === 'resumeGame') {
+        console.log('[game] Resuming from sky layer');
+        state.autoPlaying = true;
+        state.isReturningToRealTime = true;
+        state.targetRealTime = getRealTimeHours();
+        if (_pausedBeforeSky) {
+          state.gameActive = true;
+          startOrbSpawn();
+          startColorCycle();
+          if (window.soundOn) bgMusic.play().catch(function(){});
+        }
+        _pausedBeforeSky = false;
+      }
+    });
   </script>
+<script src="js/game-storage.js"></script>
+<script src="js/game-sound.js"></script>
+<script src="js/game-stars.js"></script>
+<script src="js/game-glow.js"></script>
+<script src="js/game-rose.js"></script>
+<script src="js/game-bubbles.js"></script>
+<script src="js/game-chatstars.js"></script>
+<script src="js/game-controller.js"></script>
 </body>
 </html>

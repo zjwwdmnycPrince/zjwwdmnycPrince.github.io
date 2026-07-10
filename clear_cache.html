@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Clear Cache</title></head>
+<body>
+<h2>小王子星球 - 缓存清除</h2>
+<p id="status">Clearing...</p>
+<script>
+const keys = ['little_prince_achievements', 'little_prince_mood_diary', 'little_prince_wishes', 'little_prince_rose_frame', 'little_prince_bubble_state', 'little_prince_volume', 'little_prince_first_visit', 'littlePrinceAchievements', 'moodDiary', 'wishingStars'];
+let cleared = 0;
+keys.forEach(k => {
+  if(localStorage.getItem(k) !== null) {
+    localStorage.removeItem(k);
+    cleared++;
+  }
+});
+document.getElementById('status').textContent = 'Cleared ' + cleared + ' keys. You can close this page.';
+</script>
+</body></html>

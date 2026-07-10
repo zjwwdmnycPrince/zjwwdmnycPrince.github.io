@@ -4,10 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>小王子星球 — 治愈之旅</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="js/game-storage.js"></script>
   <style>
     /* ===== CSS 变量 ===== */
     :root{
@@ -264,7 +262,154 @@
       .chat-dialog{padding:24px 16px}
       .mood-dot{padding:5px 10px;font-size:0.78rem}
     }
+
+    /* ================================================================
+       呼吸冥想遮罩
+       ================================================================ */
+    #breathe-overlay{
+      position:fixed;inset:0;z-index:5000;background:rgba(4,18,26,0.92);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      display:flex;align-items:center;justify-content:center;
+      opacity:0;pointer-events:none;transition:opacity 0.5s ease;
+    }
+    #breathe-overlay.open{opacity:1;pointer-events:auto}
+    .breathe-content{position:relative;text-align:center}
+    .breathe-close{
+      position:absolute;top:-48px;right:0;width:36px;height:36px;border-radius:50%;
+      border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);
+      color:rgba(255,255,255,0.7);font-size:16px;cursor:pointer;transition:all 0.3s ease;
+    }
+    .breathe-close:hover{background:rgba(255,255,255,0.18);color:#fff}
+    .breathe-circle-wrap{
+      width:220px;height:220px;margin:0 auto;position:relative;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .breathe-ring{
+      position:absolute;width:180px;height:180px;border-radius:50%;
+      border:2px solid rgba(232,168,124,0.5);
+      box-shadow:0 0 40px rgba(232,168,124,0.2),0 0 80px rgba(195,141,158,0.1),inset 0 0 40px rgba(232,168,124,0.05);
+      transition:transform 0.4s ease,border-color 0.8s ease,box-shadow 0.8s ease;
+    }
+    .breathe-ring.inhale{
+      border-color:rgba(133,205,202,0.7);
+      box-shadow:0 0 60px rgba(133,205,202,0.35),0 0 120px rgba(133,205,202,0.15),inset 0 0 50px rgba(133,205,202,0.08);
+    }
+    .breathe-ring.hold{
+      border-color:rgba(195,141,158,0.6);
+      box-shadow:0 0 50px rgba(195,141,158,0.25),0 0 90px rgba(195,141,158,0.12);
+    }
+    .breathe-ring.exhale{
+      border-color:rgba(232,168,124,0.5);
+      box-shadow:0 0 40px rgba(232,168,124,0.2),0 0 80px rgba(195,141,158,0.1);
+    }
+    .breathe-moon{
+      font-size:48px;z-index:1;transition:transform 0.4s ease;filter:drop-shadow(0 0 12px rgba(255,245,235,0.4));
+    }
+    .breathe-phase{
+      margin-top:28px;font-family:var(--font-serif);font-size:1.6rem;color:#fff;
+      letter-spacing:0.1em;transition:color 0.4s ease;min-height:2.4rem;
+    }
+    .breathe-hint{
+      margin-top:8px;font-size:0.85rem;color:rgba(255,255,255,0.4);letter-spacing:0.05em;
+    }
+    .breathe-particles{position:absolute;inset:0;pointer-events:none}
+    .breathe-particle{
+      position:absolute;border-radius:50%;pointer-events:none;
+      background:rgba(255,255,255,0.5);transition:all 1.2s ease;
+    }
+
+    /* ================================================================
+       心情日记弹窗
+       ================================================================ */
+    #mood-diary-overlay{
+      position:fixed;inset:0;z-index:5001;background:rgba(4,18,26,0.5);
+      backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+      display:flex;align-items:center;justify-content:center;
+      opacity:0;pointer-events:none;transition:opacity 0.35s ease;
+    }
+    #mood-diary-overlay.open{opacity:1;pointer-events:auto}
+    .mood-diary-card{
+      background:linear-gradient(160deg,rgba(255,248,240,0.97) 0%,rgba(247,232,213,0.97) 100%);
+      border:1px solid rgba(232,168,124,0.2);border-radius:24px;
+      padding:30px 26px 22px;max-width:420px;width:90%;max-height:88vh;overflow:hidden;
+      box-shadow:0 16px 48px rgba(0,0,0,0.25),0 0 0 1px rgba(255,255,255,0.1) inset;
+      position:relative;transform:translateY(12px);transition:transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    #mood-diary-overlay.open .mood-diary-card{transform:translateY(0)}
+    .mood-diary-close{
+      position:absolute;top:14px;right:16px;width:30px;height:30px;border-radius:50%;
+      border:1px solid rgba(93,78,55,0.15);background:rgba(255,255,255,0.5);
+      color:var(--color-text-secondary);font-size:14px;cursor:pointer;transition:all 0.2s ease;
+    }
+    .mood-diary-close:hover{background:rgba(232,168,124,0.2);color:var(--color-text)}
+    .mood-diary-card h3{
+      font-family:var(--font-serif);font-size:1.2rem;color:var(--color-text);
+      text-align:center;margin-bottom:6px;
+    }
+    .mood-diary-date{text-align:center;font-size:0.85rem;color:var(--color-text-light);margin-bottom:16px}
+    .mood-emoji-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+    .mood-emoji-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 12px;
+      border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,0.55);
+      cursor:pointer;transition:all 0.25s ease;font-size:1.5rem;min-width:54px;
+    }
+    .mood-emoji-btn span{font-size:0.68rem;color:var(--color-text-light);font-family:var(--font-sans)}
+    .mood-emoji-btn:hover{background:rgba(255,255,255,0.9);transform:translateY(-2px);box-shadow:0 4px 12px rgba(232,168,124,0.15)}
+    .mood-emoji-btn.picked{border-color:var(--color-accent-1);background:rgba(232,168,124,0.15);box-shadow:0 4px 16px rgba(232,168,124,0.2)}
+    .mood-diary-textarea{
+      width:100%;min-height:72px;padding:12px 14px;border-radius:14px;
+      border:1px solid rgba(93,78,55,0.12);background:rgba(255,255,255,0.65);
+      color:var(--color-text);font-size:0.9rem;resize:none;outline:none;
+      font-family:var(--font-serif);margin-bottom:12px;transition:border-color 0.2s ease;
+    }
+    .mood-diary-textarea:focus{border-color:var(--color-accent-1)}
+    .mood-diary-textarea::placeholder{color:rgba(93,78,55,0.25)}
+    .mood-diary-save{
+      display:block;margin:0 auto;padding:10px 36px;border:none;border-radius:20px;
+      background:linear-gradient(135deg,var(--color-accent-1),var(--color-accent-2));
+      color:#fff;font-size:0.95rem;cursor:pointer;font-family:var(--font-sans);
+      transition:all 0.2s ease;
+    }
+    .mood-diary-save:hover{filter:brightness(1.06);transform:translateY(-1px)}
+    .mood-chart-wrap{margin-top:18px;text-align:center}
+    .mood-chart-wrap h4{font-family:var(--font-serif);font-size:0.85rem;color:var(--color-text-light);margin-bottom:6px}
+    .mood-chart-wrap canvas{max-width:100%;border-radius:8px}
+    .chart-tooltip{
+      position:fixed;pointer-events:none;z-index:5020;
+      background:rgba(30,25,40,0.94);color:#fff;padding:8px 14px;border-radius:10px;
+      font-size:0.82rem;line-height:1.5;font-family:var(--font-sans);
+      box-shadow:0 4px 16px rgba(0,0,0,0.35);border:1px solid rgba(232,168,124,0.3);
+      opacity:0;transform:translateY(4px);transition:opacity 0.2s ease,transform 0.2s ease;
+      max-width:220px;
+    }
+    .chart-tooltip.show{opacity:1;transform:translateY(0)}
+    .chart-tooltip .tt-date{font-size:0.72rem;color:rgba(255,255,255,0.45)}
+    .chart-tooltip .tt-text{color:rgba(255,255,255,0.7);font-family:var(--font-serif);font-size:0.78rem;margin-top:3px}
+
+    /* Layer 1 心情日记按钮 */
+    .btn-mood-diary{
+      display:block;margin:0 auto 14px;padding:10px 28px;border:1px solid rgba(255,255,255,0.35);border-radius:20px;
+      background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);
+      font-family:var(--font-sans);font-size:0.9rem;cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.4,0,0.2,1);letter-spacing:0.05em;
+    }
+    .btn-mood-diary:hover{background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.6);transform:translateY(-1px);box-shadow:0 4px 16px rgba(255,255,255,0.1)}
+
+
+    .chart-page-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+    .chart-arrow-btn{width:28px;height:28px;border-radius:50%;border:1px solid rgba(93,78,55,0.15);background:rgba(255,255,255,0.5);color:var(--color-text-secondary);font-size:12px;cursor:pointer;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
+    .chart-arrow-btn:hover{background:rgba(232,168,124,0.2);color:var(--color-text);border-color:var(--color-accent-1)}
+    .chart-arrow-btn:disabled{opacity:0.35;cursor:not-allowed}
+    .chart-page-info{font-size:0.72rem;color:var(--color-text-light);min-width:60px;text-align:center}
+
+    /* ===== 响应式扩展 ===== */
+    @media(max-width:600px){
+      .mood-diary-card{padding:20px 16px 16px;max-width:95vw}
+      .mood-emoji-btn{font-size:1.3rem;padding:6px 10px;min-width:46px}
+    }
   </style>
+  <script src="js/game-storage.js"></script>
+  <script src="js/game-sound.js"></script>
 </head>
 <body>
 
@@ -285,6 +430,7 @@
       </div>
       <h1>小王子星球</h1>
       <p class="subtitle">每个人的心里都住着一个小王子</p>
+      <button class="btn-mood-diary" id="btn-mood-diary">📔 心情日记</button>
       <button class="btn-explore" id="btn-explore">Explore</button>
     </div>
   </div>
@@ -302,6 +448,7 @@
         <button class="btn-ghost" id="btn-prev">上一条</button>
         <button class="btn-ghost" id="btn-next">下一条</button>
         <button class="btn-ghost" id="btn-screenshot">截图留念</button>
+        <button class="btn-ghost" id="btn-breathe">🧘 呼吸冥想</button>
       </div>
       <button class="btn-enter-game" id="btn-enter-game">进 入 游 戏</button>
     </div>
@@ -332,6 +479,47 @@
       <textarea id="chat-textarea" placeholder="写下你此刻的烦恼……" maxlength="300"></textarea>
       <button class="btn-send-msg" id="chat-submit">倾 诉</button>
       <div class="ai-reply" id="ai-reply"></div>
+    </div>
+  </div>
+
+  <!-- 呼吸冥想遮罩 -->
+  <div class="breathe-overlay" id="breathe-overlay">
+    <div class="breathe-content">
+      <button class="breathe-close" id="breathe-close">✕</button>
+      <div class="breathe-circle-wrap">
+        <div class="breathe-ring" id="breathe-ring"></div>
+        <div class="breathe-moon" id="breathe-moon">🌙</div>
+      </div>
+      <div class="breathe-phase" id="breathe-phase">吸气...</div>
+      <div class="breathe-hint">4-7-8 呼吸法，帮你放松身心</div>
+    </div>
+  </div>
+
+  <!-- 心情日记弹窗 -->
+  <div class="mood-diary-overlay" id="mood-diary-overlay">
+    <div class="mood-diary-card">
+      <button class="mood-diary-close" id="mood-diary-close">✕</button>
+      <h3>📔 心情日记</h3>
+      <div class="mood-diary-date" id="mood-diary-date"></div>
+      <div class="mood-emoji-row" id="mood-emoji-row">
+        <button class="mood-emoji-btn picked" data-mood="5" data-emoji="😊"><span>开心</span>😊</button>
+        <button class="mood-emoji-btn" data-mood="4" data-emoji="😄"><span>平静</span>😄</button>
+        <button class="mood-emoji-btn" data-mood="3" data-emoji="🥺"><span>难过</span>🥺</button>
+        <button class="mood-emoji-btn" data-mood="2" data-emoji="😡"><span>生气</span>😡</button>
+        <button class="mood-emoji-btn" data-mood="1" data-emoji="😰"><span>焦虑</span>😰</button>
+      </div>
+      <textarea class="mood-diary-textarea" id="mood-diary-textarea" placeholder="今天想对自己说什么..." maxlength="200"></textarea>
+      <button class="mood-diary-save" id="mood-diary-save">保 存</button>
+      <div class="mood-chart-wrap">
+        <h4>📈 七日情绪曲线</h4>
+        <canvas id="mood-chart" width="350" height="160"></canvas>
+        <div class="chart-page-nav">
+          <button class="chart-arrow-btn" id="chart-prev-btn" disabled>◂</button>
+          <span class="chart-page-info" id="chart-page-info">1/1</span>
+          <button class="chart-arrow-btn" id="chart-next-btn" disabled>▸</button>
+        </div>
+        <div class="chart-tooltip" id="chart-tooltip"></div>
+      </div>
     </div>
   </div>
 
@@ -417,7 +605,7 @@
     /* ================================================================
        配置
        ================================================================ */
-    const API_KEY = 'sk-37c46934654e49d7afd43cd17de26226';
+    const API_KEY = 'YOUR_DEEPSEEK_API_KEY';
     const API_URL = 'https://api.deepseek.com/v1/chat/completions';
     const UNLOCK_AT = 15;
 
@@ -468,9 +656,11 @@
       if (musicPlaying) {
         bgm.pause();
         musicBtn.textContent = '🔇';
+        window.soundOn = false;
       } else {
         bgm.play().catch(() => {});
         musicBtn.textContent = '🔊';
+        window.soundOn = true;
       }
       musicPlaying = !musicPlaying;
     });
@@ -575,7 +765,7 @@
       const cursor=document.createElement('span');cursor.className='type-cursor';cursor.textContent='|';el.appendChild(cursor);
       let i=0;
       typeTimer=setInterval(()=>{
-        if(i<text.length){el.insertBefore(document.createTextNode(text.charAt(i)),cursor);i++}
+        if(i<text.length){el.insertBefore(document.createTextNode(text.charAt(i)),cursor);i++;if(window.playSound)window.playSound('keyboard')}
         else{clearInterval(typeTimer);typeTimer=null;cursor.style.animation='blink 1s step-end infinite'}
       },speed);
     }
@@ -655,6 +845,8 @@
         if(reply.length>50)reply=reply.substring(0,50);
         aiReply.textContent=reply;aiReply.classList.add('show');
         chatTextarea.value='';
+        // Save to chat history for night stars
+        saveChatHistory(text, reply, selectedMood.mood);
       }catch(e){
         aiReply.textContent='网络不太稳定，请稍后再试。但无论如何，我都在这里陪着你。🌙';
         aiReply.classList.add('show');
@@ -663,12 +855,32 @@
     chatSubmitBtn.addEventListener('click',sendChat);
     chatTextarea.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
 
+    /* 保存对话记录到 localStorage，供夜间星星使用 */
+    function saveChatHistory(text, reply, mood){
+      try {
+        var key = 'little_prince_chat_history';
+        var raw = localStorage.getItem(key);
+        var history = raw ? JSON.parse(raw) : [];
+        history.push({
+          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2,5),
+          text: text,
+          reply: reply,
+          mood: mood || '',
+          timestamp: Date.now()
+        });
+        // Keep last 50 records
+        if (history.length > 50) history = history.slice(-50);
+        localStorage.setItem(key, JSON.stringify(history));
+      } catch(e) { /* ignore */ }
+    }
+
     /* ================================================================
        Layer 3: 分数 & 解锁
        ================================================================ */
     let skyReady=false, skyTimer=null;
     window.addEventListener('message',e=>{
       if(!e.data)return;
+      if(e.data.type==='planetGlow'){ const pb=document.querySelector('.planet-body'); if(pb){ pb.classList.add('planet-glow'); setTimeout(()=>pb.classList.remove('planet-glow'),1100); } }
       if(e.data.type==='gameStarted'&&!skyReady){if(!skyTimer)skyTimer=setTimeout(()=>{skyReady=true;btnUnlockSky.classList.add('ready')},10000)}
       if(e.data.type==='openChat'){openChat();}
       if(e.data.type==='hideSkyBtn'){btnUnlockSky.style.display='none';}
@@ -696,8 +908,8 @@
     btnNext.addEventListener('click',()=>showQuote(quoteIdx+1));
     btnScreenshot.addEventListener('click',doScreenshot);
     $('#btn-enter-game').addEventListener('click',()=>{goLayer('quotes','game');if(gameIframe.src.includes('about:blank'))gameIframe.src='princess.html'});
-    btnUnlockSky.addEventListener('click',()=>{if(!skyReady)return;if(skyIframe.src.includes('about:blank'))skyIframe.src='sky.html';goLayer('game','sky')});
-    $('#btn-back-sky').addEventListener('click',()=>goLayer('sky','game'));
+    btnUnlockSky.addEventListener('click',()=>{if(!skyReady)return;if(skyIframe.src.includes('about:blank'))skyIframe.src='sky.html';goLayer('game','sky');gameIframe.contentWindow.postMessage({type:'pauseGame'},'*')});
+    $('#btn-back-sky').addEventListener('click',()=>{goLayer('sky','game');gameIframe.contentWindow.postMessage({type:'resumeGame'},'*')});
     document.addEventListener('keydown',e=>{
       if(currentLayer==='entrance'&&e.key==='Enter')$('#btn-explore').click();
       if(currentLayer==='quotes'&&e.key==='ArrowLeft')showQuote(quoteIdx-1);
@@ -712,6 +924,321 @@
     initQuotesCanvas();
     initTrail();
     quotesGreeting.textContent = updateGreeting();
+
+    /* ==== 呼吸冥想 ==== */
+    const breatheOverlay = $('#breathe-overlay');
+    const breatheRing = $('#breathe-ring');
+    const breatheMoon = $('#breathe-moon');
+    const breathePhase = $('#breathe-phase');
+    let breatheRunning = false, breatheTimer = null, breathePhaseIdx = 0;
+    const BREATHE_PHASES = [
+      { name: '吸气', duration: 4000, ringScale: 1.4, moonScale: 1.15, cls: 'inhale', color: '#85CDCA' },
+      { name: '屏息', duration: 7000, ringScale: 1.4, moonScale: 1.15, cls: 'hold', color: '#C38D9E' },
+      { name: '呼气', duration: 8000, ringScale: 1.0, moonScale: 1.0, cls: 'exhale', color: '#E8A87C' },
+    ];
+    function runBreatheCycle(){
+      if(!breatheRunning) return;
+      const p = BREATHE_PHASES[breathePhaseIdx];
+      breatheRing.className = 'breathe-ring ' + p.cls;
+      breatheRing.style.transform = 'scale(' + p.ringScale + ')';
+      breatheRing.style.transition = 'transform ' + (p.duration/1000) + 's ease-in-out, border-color 0.8s ease, box-shadow 0.8s ease';
+      breatheMoon.style.transform = 'scale(' + p.moonScale + ')';
+      breatheMoon.style.transition = 'transform ' + (p.duration/1000) + 's ease-in-out';
+      breathePhase.textContent = p.name + '...';
+      breathePhase.style.color = p.color;
+      breatheTimer = setTimeout(function(){ breathePhaseIdx = (breathePhaseIdx + 1) % 3; runBreatheCycle(); }, p.duration);
+    }
+    function openBreathe(){
+      breatheOverlay.classList.add('open'); breatheRunning = true; breathePhaseIdx = 0;
+      breatheRing.style.cssText = 'transform:scale(1);transition:none';
+      breatheMoon.style.cssText = 'transform:scale(1);transition:none';
+      breatheRing.className = 'breathe-ring'; breathePhase.textContent = '准备...'; breathePhase.style.color = '#fff';
+      setTimeout(function(){ runBreatheCycle(); }, 300);
+    }
+    function closeBreathe(){ breatheRunning = false; clearTimeout(breatheTimer); breatheOverlay.classList.remove('open'); }
+    $('#btn-breathe').addEventListener('click', openBreathe);
+    $('#breathe-close').addEventListener('click', closeBreathe);
+    breatheOverlay.addEventListener('click', function(e){ if(e.target === breatheOverlay) closeBreathe(); });
+
+    /* ==== 心情日记 ==== */
+    const moodDiaryOverlay = $('#mood-diary-overlay');
+    const moodDiaryDateEl = $('#mood-diary-date');
+    const moodEmojiRow = $('#mood-emoji-row');
+    const moodDiaryTextarea = $('#mood-diary-textarea');
+    const moodChartCanvas = $('#mood-chart');
+    const chartTooltip = $('#chart-tooltip');
+    let selectedMoodValue = 5, selectedMoodEmoji = '\u{1F60A}';
+
+    // Real data (user-entered only, from storage)
+    function getRealDiaryData(){ var r = LittlePrinceStorage.get('mood_diary'); return r || []; }
+    function saveRealDiaryData(d){ LittlePrinceStorage.set('mood_diary', d); }
+
+    // Display data (with auto-generated fill for empty days)
+    function getDiaryData(){
+      var realData = getRealDiaryData();
+      var today = new Date();
+      var todayStr = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+
+      var realMap = {};
+      realData.forEach(function(d){ realMap[d.date] = d; });
+
+      if(realData.length >= 7){
+        return realData.map(function(d){ return {date: d.date, mood: d.mood, emoji: d.emoji, text: d.text || '', autoGenerated: false}; });
+      }
+
+      var moodPool = [5,4,5,3,4,5,4,5,5,3,4,5,4,5,4,3,5,4,5,4,4,5,5,3,4,5,4,4,5,4];
+      var emojiByMood = {1:'\u{1F630}',2:'\u{1F621}',3:'\u{1F97A}',4:'\u{1F604}',5:'\u{1F60A}'};
+      var sampleTexts = ['今天是个好日子','有点累但还好','一切都会好起来的','阳光正好','给自己加油','平凡的一天','看了一部好电影','散步看到了晚霞','和朋友聊了会儿天','听了一首好歌'];
+
+      var result = [];
+      var lastMood = null, secondLastMood = null;
+
+      for(var i = 6; i >= 0; i--){
+        var d = new Date(today);
+        d.setDate(d.getDate() - i);
+        var dateStr = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+
+        if(realMap[dateStr]){
+          var re = realMap[dateStr];
+          result.push({date: re.date, mood: re.mood, emoji: re.emoji, text: re.text || '', autoGenerated: false});
+          secondLastMood = lastMood; lastMood = re.mood;
+          continue;
+        }
+
+        if(dateStr === todayStr) continue;
+
+        var mood;
+        var attempts = 0;
+        do {
+          mood = moodPool[Math.floor(Math.random() * moodPool.length)];
+          attempts++;
+        } while(attempts < 50 && secondLastMood !== null && lastMood !== null && secondLastMood === lastMood && lastMood === mood);
+
+        var entry = {
+          date: dateStr,
+          mood: mood,
+          emoji: emojiByMood[mood] || '\u{1F60A}',
+          text: sampleTexts[Math.floor(Math.random() * sampleTexts.length)],
+          autoGenerated: true
+        };
+        result.push(entry);
+        secondLastMood = lastMood; lastMood = mood;
+      }
+
+      return result;
+    }
+
+    var _chartPoints = [];
+    var _chartAnimTimer = null;
+    var _moodPage = 0;
+    var _moodPageSize = 6;
+
+    function updatePageNav(totalDays, pageCount){
+      var prevBtn = document.getElementById('chart-prev-btn');
+      var nextBtn = document.getElementById('chart-next-btn');
+      var info = document.getElementById('chart-page-info');
+      if(!prevBtn || !nextBtn || !info) return;
+      prevBtn.disabled = _moodPage <= 0;
+      nextBtn.disabled = _moodPage >= pageCount - 1;
+      info.textContent = (_moodPage + 1) + '/' + Math.max(pageCount, 1);
+    }
+
+    function drawMoodChart(noAnimation){
+      // Cancel any running animation
+      if(_chartAnimTimer){ clearTimeout(_chartAnimTimer); _chartAnimTimer = null; }
+
+      var data = getDiaryData();
+      var ctx = moodChartCanvas.getContext('2d');
+      var W = moodChartCanvas.width, H = moodChartCanvas.height;
+      var pad = { top: 20, right: 20, bottom: 30, left: 35 };
+
+      function drawStatic(){
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,248,240,0.4)'; ctx.fillRect(0, 0, W, H);
+        if(data.length === 0){
+          ctx.fillStyle = '#A89880'; ctx.font = '13px "Noto Sans SC", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('\u8fd8\u6ca1\u6709\u8bb0\u5f55\uff0c\u5199\u4e0b\u4eca\u5929\u7684\u5fc3\u60c5\u5427 \u2728', W/2, H/2);
+          _chartPoints = [];
+          return false;
+        }
+        ctx.strokeStyle = 'rgba(93,78,55,0.1)'; ctx.lineWidth = 0.5;
+        for(var v = 1; v <= 5; v++){
+          var y = pad.top + (plotH/4)*(5-v);
+          ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W-pad.right, y); ctx.stroke();
+        }
+        ctx.fillStyle = '#A89880'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        var yEmojis = ['\u{1F630}','\u{1F621}','\u{1F97A}','\u{1F604}','\u{1F60A}'];
+        for(var v = 5; v >= 1; v--){ ctx.fillText(yEmojis[5-v], pad.left-4, pad.top+(plotH/4)*(5-v)); }
+        return true;
+      }
+
+      // Paginate: show _moodPageSize days per page
+      var totalDays = data.length;
+      var pageCount = Math.max(1, Math.ceil(totalDays / _moodPageSize));
+      if (_moodPage >= pageCount) _moodPage = pageCount - 1;
+      if (_moodPage < 0) _moodPage = 0;
+      var startIdx = Math.max(0, totalDays - (_moodPage + 1) * _moodPageSize);
+      var endIdx = totalDays - _moodPage * _moodPageSize;
+      var recent = data.slice(startIdx, endIdx);
+      updatePageNav(totalDays, pageCount);
+      var plotW = W - pad.left - pad.right, plotH = H - pad.top - pad.bottom;
+      var stepX = recent.length > 1 ? plotW / (recent.length - 1) : plotW / 2;
+
+      var points = recent.map(function(d, i){
+        return {
+          x: pad.left + i*stepX,
+          y: pad.top + (plotH/4)*(5-d.mood),
+          emoji: d.emoji || '\u{1F60A}',
+          date: d.date,
+          text: d.text || '',
+          autoGenerated: d.autoGenerated || false
+        };
+      });
+      _chartPoints = points;
+
+      if(!drawStatic()) { updatePageNav(0, 1); return; }
+
+      if (noAnimation) {
+        // Instant draw without stagger
+        ctx.strokeStyle = 'rgba(232,168,124,0.25)'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+        for(var i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(232,168,124,0.6)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+        for(var i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for(var i = 0; i < points.length; i++) ctx.fillText(points[i].emoji, points[i].x, points[i].y);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for(var i = 0; i < points.length; i++){
+          if(points[i].autoGenerated) ctx.fillStyle = 'rgba(168,152,128,0.35)';
+          else ctx.fillStyle = '#A89880';
+          ctx.font = '10px "Noto Sans SC", sans-serif';
+          var dd2 = points[i].date.split('-');
+          ctx.fillText((dd2[1]||'')+'/'+(dd2[2]||''), points[i].x, H-pad.bottom+6);
+        }
+        return;
+      }
+
+      var staggerMs = 150;
+      var total = points.length;
+
+      function drawFrame(idx){
+        if(idx > total) return;
+        drawStatic();
+
+        if(idx > 0){
+          ctx.strokeStyle = 'rgba(232,168,124,0.25)'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+          for(var i = 1; i <= Math.min(idx, total-1); i++) ctx.lineTo(points[i].x, points[i].y);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(232,168,124,0.6)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y);
+          for(var i = 1; i <= Math.min(idx, total-1); i++) ctx.lineTo(points[i].x, points[i].y);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for(var i = 0; i <= Math.min(idx, total-1); i++) ctx.fillText(points[i].emoji, points[i].x, points[i].y);
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for(var i = 0; i <= Math.min(idx, total-1); i++){
+          if(points[i].autoGenerated) ctx.fillStyle = 'rgba(168,152,128,0.35)';
+          else ctx.fillStyle = '#A89880';
+          ctx.font = '10px "Noto Sans SC", sans-serif';
+          var dd = points[i].date.split('-');
+          ctx.fillText((dd[1]||'')+'/'+(dd[2]||''), points[i].x, H-pad.bottom+6);
+        }
+
+        if(idx < total) _chartAnimTimer = setTimeout(function(){ drawFrame(idx + 1); }, staggerMs);
+      }
+
+      drawFrame(0);
+    }
+
+    // Tooltip on chart hover
+    moodChartCanvas.addEventListener('mousemove', function(e){
+      var rect = moodChartCanvas.getBoundingClientRect();
+      var mx = e.clientX - rect.left;
+      var my = e.clientY - rect.top;
+      var scaleX = moodChartCanvas.width / rect.width;
+      var scaleY = moodChartCanvas.height / rect.height;
+      mx *= scaleX; my *= scaleY;
+      var hit = null, minDist = 20;
+      for(var i = 0; i < _chartPoints.length; i++){
+        var p = _chartPoints[i];
+        var dx = mx - p.x, dy = my - p.y;
+        if(Math.sqrt(dx*dx+dy*dy) < minDist){ minDist = Math.sqrt(dx*dx+dy*dy); hit = p; }
+      }
+      if(hit){
+        var html = '<div class="tt-date">' + hit.date + (hit.autoGenerated ? ' (\u81ea\u52a8\u751f\u6210)' : '') + '</div>';
+        html += hit.emoji;
+        if(hit.text) html += '<div class="tt-text">' + hit.text + '</div>';
+        chartTooltip.innerHTML = html;
+        chartTooltip.classList.add('show');
+        var cardRect = moodChartCanvas.parentElement.getBoundingClientRect();
+        chartTooltip.style.left = (e.clientX - cardRect.left + 16) + 'px';
+        chartTooltip.style.top = (e.clientY - cardRect.top - 50) + 'px';
+      } else { chartTooltip.classList.remove('show'); }
+    });
+    moodChartCanvas.addEventListener('mouseleave', function(){ chartTooltip.classList.remove('show'); });
+
+    function openMoodDiary(){
+      var now = new Date();
+      moodDiaryDateEl.textContent = now.getFullYear() + '\u5e74' + (now.getMonth()+1) + '\u6708' + now.getDate() + '\u65e5';
+      var btns = moodEmojiRow.querySelectorAll('.mood-emoji-btn');
+      btns.forEach(function(b){ b.classList.remove('picked'); });
+      var fb = btns[0]; if(fb){ fb.classList.add('picked'); selectedMoodValue = 5; selectedMoodEmoji = '\u{1F60A}'; }
+      moodDiaryTextarea.value = ''; drawMoodChart(); moodDiaryOverlay.classList.add('open');
+    }
+    function closeMoodDiary(){ moodDiaryOverlay.classList.remove('open'); }
+
+    // Page navigation for mood chart
+    var _prevBtn = document.getElementById('chart-prev-btn');
+    var _nextBtn = document.getElementById('chart-next-btn');
+    if (_prevBtn) {
+      _prevBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        if (_moodPage > 0) { _moodPage--; drawMoodChart(false); }
+      });
+    }
+    if (_nextBtn) {
+      _nextBtn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var totalDays = getDiaryData().length;
+        var pageCount = Math.max(1, Math.ceil(totalDays / _moodPageSize));
+        if (_moodPage < pageCount - 1) { _moodPage++; drawMoodChart(false); }
+      });
+    }
+
+    moodEmojiRow.addEventListener('click', function(e){
+      var btn = e.target.closest('.mood-emoji-btn'); if(!btn) return;
+      moodEmojiRow.querySelectorAll('.mood-emoji-btn').forEach(function(b){ b.classList.remove('picked'); });
+      btn.classList.add('picked'); selectedMoodValue = parseInt(btn.dataset.mood); selectedMoodEmoji = btn.dataset.emoji;
+    });
+
+    $('#mood-diary-save').addEventListener('click', function(){
+      var text = moodDiaryTextarea.value.trim();
+      var now = new Date();
+      var dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+      var entry = { date: dateStr, mood: selectedMoodValue, emoji: selectedMoodEmoji, text: text };
+      var data = getRealDiaryData();
+      var ei = data.findIndex(function(d){ return d.date === dateStr; });
+      if(ei >= 0) data[ei] = entry; else data.push(entry);
+      saveRealDiaryData(data.slice(-60)); _moodPage = 0; drawMoodChart(true);
+      var sb = $('#mood-diary-save'); sb.textContent = '\u2713 \u5df2\u4fdd\u5b58';
+      setTimeout(function(){ sb.textContent = '\u4fdd \u5b58'; }, 1500);
+    });
+
+    $('#btn-mood-diary').addEventListener('click', openMoodDiary);
+    $('#mood-diary-close').addEventListener('click', closeMoodDiary);
+    moodDiaryOverlay.addEventListener('click', function(e){ if(e.target === moodDiaryOverlay) closeMoodDiary(); });
+
+    // Migrate legacy localStorage keys on first load
+    LittlePrinceStorage.migrate();
   })();
   </script>
 </body>

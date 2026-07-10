@@ -1,0 +1,251 @@
+/* ================================================================
+   game-visuals.css — Celestial body quality + Score glow animations
+   Load AFTER princess.html inline styles
+   ================================================================ */
+
+/* ===== Enhanced Stars (Demand 2) ===== */
+/* 4-point star shape using clip-path */
+.star {
+  clip-path: polygon(
+    50% 0%,
+    57% 34%,
+    95% 36%,
+    63% 51%,
+    71% 88%,
+    50% 62%,
+    29% 88%,
+    37% 51%,
+    5% 36%,
+    43% 34%
+  );
+  background: #fffbe6 !important;
+  filter: blur(2px);
+  border-radius: 0 !important;
+  /* default warm glow - overridden by phase classes */
+  box-shadow:
+    0 0 6px rgba(255, 220, 150, 0.4),
+    0 0 14px rgba(255, 200, 100, 0.25) !important;
+  transition: opacity 900ms ease, box-shadow 1.2s ease !important;
+}
+
+/* Size variations - bigger stars slightly brighter */
+.star.size-sm { width: 1.8px !important; height: 1.8px !important; opacity: 0.5; }
+.star.size-md { width: 2.5px !important; height: 2.5px !important; opacity: 0.65; }
+.star.size-lg { width: 3.2px !important; height: 3.2px !important; opacity: 0.8; }
+.star.size-xl { width: 3.8px !important; height: 3.8px !important; opacity: 0.9; }
+
+/* ===== Day/Night Color Coordination ===== */
+/* Day phase: warm golden glows */
+.sky-phase-day .star {
+  box-shadow:
+    0 0 8px rgba(255, 220, 120, 0.5),
+    0 0 18px rgba(255, 180, 60, 0.3) !important;
+}
+
+/* Night phase: cool blue-toned glows */
+.sky-phase-night .star {
+  box-shadow:
+    0 0 6px rgba(180, 210, 255, 0.5),
+    0 0 16px rgba(140, 180, 230, 0.3) !important;
+}
+
+/* Dawn/dusk transition */
+.sky-phase-dawn .star,
+.sky-phase-dusk .star {
+  box-shadow:
+    0 0 7px rgba(255, 200, 160, 0.45),
+    0 0 15px rgba(220, 170, 130, 0.28) !important;
+}
+
+/* ===== Sun Enhancements ===== */
+/* Outer glow ring for sun */
+.sun-glow-outer {
+  position: absolute;
+  inset: -60px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 170, 50, 0.2) 0%,
+    rgba(255, 150, 40, 0.08) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+  animation: sun-outer-glow-pulse 5s ease-in-out infinite;
+}
+
+@keyframes sun-outer-glow-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.12); }
+}
+
+.sun-glow-outer.sunset {
+  background: radial-gradient(
+    circle,
+    rgba(255, 90, 30, 0.18) 0%,
+    rgba(255, 60, 20, 0.06) 40%,
+    transparent 70%
+  );
+}
+
+/* Edge blur on sun body */
+.sun {
+  filter: blur(0.5px) !important;
+}
+
+.sun .sun-glow {
+  filter: none !important;
+}
+
+/* ===== Moon Enhancements ===== */
+/* Crater texture via radial-gradient overlays */
+.moon {
+  background-image:
+    radial-gradient(circle at 25% 20%, rgba(160, 170, 185, 0.08) 0%, transparent 7%),
+    radial-gradient(circle at 55% 35%, rgba(140, 150, 165, 0.06) 0%, transparent 5%),
+    radial-gradient(circle at 70% 50%, rgba(150, 160, 175, 0.07) 0%, transparent 9%),
+    radial-gradient(circle at 35% 60%, rgba(155, 165, 180, 0.05) 0%, transparent 6%),
+    radial-gradient(circle at 60% 18%, rgba(145, 155, 170, 0.06) 0%, transparent 8%),
+    radial-gradient(circle at 40% 75%, rgba(148, 158, 172, 0.05) 0%, transparent 7%),
+    radial-gradient(circle at 22% 42%, rgba(152, 162, 178, 0.04) 0%, transparent 5%),
+    radial-gradient(circle, #d4dde6 0%, #b8c5d6 40%, #9aa9bb 70%, transparent 100%) !important;
+  background-color: transparent !important;
+}
+
+/* Blue-tinted outer glow */
+.moon-glow-outer {
+  position: absolute;
+  inset: -60px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(180, 200, 230, 0.18) 0%,
+    rgba(160, 180, 210, 0.06) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+  animation: moon-outer-glow-pulse 6s ease-in-out infinite;
+}
+
+@keyframes moon-outer-glow-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.08); }
+}
+
+/* Ensure moon-glow (inner) still shows properly */
+.moon .moon-glow {
+  z-index: 0;
+}
+
+/* ===== Score Glow: Planet Glow (cross-frame via postMessage) ===== */
+/* These classes are applied in index.html context */
+.planet-glow {
+  animation: glowPulse 1.1s ease-out forwards !important;
+}
+
+@keyframes glowPulse {
+  0% {
+    box-shadow:
+      0 0 60px rgba(232, 168, 124, 0.4),
+      0 0 120px rgba(195, 141, 158, 0.2),
+      inset -20px -20px 40px rgba(0, 0, 0, 0.15),
+      0 0 30px rgba(255, 180, 60, 0.5);
+  }
+  27% {
+    box-shadow:
+      0 0 100px rgba(255, 180, 80, 0.7),
+      0 0 180px rgba(255, 160, 60, 0.4),
+      inset -20px -20px 40px rgba(0, 0, 0, 0.15),
+      0 0 50px rgba(255, 200, 80, 0.6);
+  }
+  73% {
+    box-shadow:
+      0 0 100px rgba(255, 180, 80, 0.7),
+      0 0 180px rgba(255, 160, 60, 0.4),
+      inset -20px -20px 40px rgba(0, 0, 0, 0.15),
+      0 0 50px rgba(255, 200, 80, 0.6);
+  }
+  100% {
+    box-shadow:
+      0 0 60px rgba(232, 168, 124, 0.4),
+      0 0 120px rgba(195, 141, 158, 0.2),
+      inset -20px -20px 40px rgba(0, 0, 0, 0.15),
+      0 0 0px rgba(255, 180, 60, 0);
+  }
+}
+
+/* ===== Score Glow: Edge Glow Overlay ===== */
+#edgeGlowOverlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  box-shadow: inset 0 0 0px rgba(255, 180, 60, 0);
+}
+
+#edgeGlowOverlay.edge-glow {
+  animation: edgeGlowPulse 2s ease-out forwards;
+}
+
+@keyframes edgeGlowPulse {
+  0% {
+    opacity: 1;
+    box-shadow: inset 0 0 0px rgba(255, 180, 60, 0);
+  }
+  25% {
+    opacity: 1;
+    box-shadow: inset 0 0 80px rgba(255, 180, 60, 0.5);
+  }
+  75% {
+    opacity: 1;
+    box-shadow: inset 0 0 80px rgba(255, 180, 60, 0.5);
+  }
+  100% {
+    opacity: 0;
+    box-shadow: inset 0 0 60px rgba(255, 180, 60, 0);
+  }
+}
+
+/* ===== Screen Shake ===== */
+.screen-shake {
+  animation: shake 0.2s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translate(0); }
+  25% { transform: translate(-2px, 1px); }
+  50% { transform: translate(2px, -1px); }
+  75% { transform: translate(-1px, -2px); }
+}
+
+/* ===== Wish Star Fade Transitions ===== */
+.wish-star.fading-in {
+  animation: wishFadeIn 0.8s ease-in forwards !important;
+}
+
+.wish-star.fading-out {
+  animation: wishFadeOut 0.8s ease-out forwards !important;
+}
+
+@keyframes wishFadeIn {
+  0% { opacity: 0; transform: scale(0.5); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes wishFadeOut {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.5); }
+}
+
+/* Flicker animation for active display phase */
+.wish-star.active-flicker {
+  animation: wishFlicker 0.4s ease-in-out infinite alternate !important;
+}
+
+@keyframes wishFlicker {
+  0% { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.08); }
+}

@@ -1,0 +1,154 @@
+// Preset wishes data file
+// Format: array of {text, date, isPreset}
+var PRESET_WISHES_DATA = [
+  {
+    "text": "希望考试顺利通过",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望家人身体健康",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能交到好朋友",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望每天都开心",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能去远方旅行",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望考上理想大学",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望世界和平美好",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能养一只小猫",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望学会弹吉他",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望看一场流星雨",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能勇敢做自己",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望烦恼都消失",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望收到一封信",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望数学能考好",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望妈妈多陪陪我",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望种的花能开",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能去看大海",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望今晚做个好梦",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望爸爸少加班",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望自己能更自信",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望雨天后有彩虹",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望遇见有趣的人",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能写出好文章",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望篮球越打越好",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望星空永远璀璨",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能帮助到别人",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望明天会更好",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望被世界温柔以待",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望能画出心中的画",
+    "date": "2026-07-09",
+    "isPreset": true
+  },
+  {
+    "text": "希望所有愿望都实现",
+    "date": "2026-07-09",
+    "isPreset": true
+  }
+];

@@ -13,7 +13,30 @@
   <link rel="stylesheet" href="css/pace.css" />
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/sky-style.css" />
-  <style>html::-webkit-scrollbar{display:none}html{scrollbar-width:none;-ms-overflow-style:none}body,html{user-select:none;-webkit-user-select:none}</style>
+  <style>html::-webkit-scrollbar{display:none}html{scrollbar-width:none;-ms-overflow-style:none}body,html{user-select:none;-webkit-user-select:none}
+  /* Auto-scroll rocket button */
+  #sky-autoscroll-btn{
+    position:fixed;top:50%;right:20px;transform:translateY(-50%);z-index:9999;
+    width:52px;height:52px;border-radius:50%;
+    background:rgba(10,20,40,0.8);border:1px solid rgba(133,205,202,0.4);
+    color:rgba(255,255,255,0.85);font-size:24px;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:all 0.3s ease;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 4px 20px rgba(0,0,0,0.4);outline:none;user-select:none;
+  }
+  #sky-autoscroll-btn:hover{
+    background:rgba(20,35,60,0.9);border-color:rgba(133,205,202,0.7);
+    box-shadow:0 4px 28px rgba(133,205,202,0.3);transform:translateY(-50%) scale(1.06);
+  }
+  #sky-autoscroll-btn .btn-label{
+    position:absolute;right:60px;white-space:nowrap;
+    background:rgba(10,20,40,0.85);color:rgba(255,255,255,0.8);
+    padding:5px 12px;border-radius:14px;font-size:0.78rem;
+    pointer-events:none;opacity:0;transition:opacity 0.3s ease;
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+  }
+  #sky-autoscroll-btn:hover .btn-label{opacity:1}
+  </style>
   <script type="text/javascript" src="js/pace.js"></script>
   <script type="text/javascript" src="js/modernizr.js"></script>
   
@@ -996,6 +1019,164 @@ document.write(unescape("%3Cscript src='" + _bdhmProtocol + "hm.baidu.com/h.js%3
   // 清理 sessionStorage
   sessionStorage.removeItem('bgmTime');
   sessionStorage.removeItem('bgmPlaying');
+})();
+</script>
+
+<!-- Auto-scroll rocket button -->
+<button id="sky-autoscroll-btn" title="45秒探索宇宙"><span class="btn-label">45秒探索宇宙</span></button>
+
+<script>
+(function(){
+  var btn = document.getElementById('sky-autoscroll-btn');
+  if(!btn) return;
+
+  var TOTAL_DURATION = 45000; // 45 seconds
+  var STATE_IDLE = 'idle';       // showing rocket, ready to start
+  var STATE_SCROLLING = 'scroll'; // actively scrolling
+  var STATE_PAUSED = 'paused';   // paused mid-scroll
+  var STATE_END = 'end';         // reached bottom
+
+  var state = STATE_IDLE;
+  var animId = null;
+  var startScrollY = 0;
+  var startTime = 0;
+  var elapsedBeforePause = 0;
+  var totalDistance = 0;
+
+  function updateUI(){
+    btn.querySelector('.btn-label').textContent = '45秒探索宇宙';
+    switch(state){
+      case STATE_IDLE:
+        btn.innerHTML = '🚀' + '<span class="btn-label">45秒探索宇宙</span>';
+        break;
+      case STATE_SCROLLING:
+        btn.innerHTML = '⏸' + '<span class="btn-label">点击暂停</span>';
+        break;
+      case STATE_PAUSED:
+        btn.innerHTML = '▶' + '<span class="btn-label">继续探索</span>';
+        break;
+      case STATE_END:
+        btn.innerHTML = '🔄' + '<span class="btn-label">回到地球</span>';
+        break;
+    }
+  }
+
+  function getScrollProgress(){
+    var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if(maxScroll <= 0) return 0;
+    return window.scrollY / maxScroll;
+  }
+
+  function stopAnimation(){
+    if(animId){ cancelAnimationFrame(animId); animId = null; }
+  }
+
+  function startScroll(){
+    stopAnimation();
+    totalDistance = document.documentElement.scrollHeight - window.innerHeight;
+    if(totalDistance <= 0){ state = STATE_END; updateUI(); return; }
+
+    var remainingTime = TOTAL_DURATION - elapsedBeforePause;
+    startScrollY = window.scrollY;
+    startTime = performance.now();
+
+    state = STATE_SCROLLING;
+    updateUI();
+
+    function tick(now){
+      if(state !== STATE_SCROLLING) return;
+      var elapsed = now - startTime + elapsedBeforePause;
+      var progress = Math.min(elapsed / TOTAL_DURATION, 1);
+      var targetY = startScrollY + (totalDistance - startScrollY) * easeInOut(progress);
+
+      // Clamp to valid range
+      targetY = Math.max(0, Math.min(totalDistance, targetY));
+      window.scrollTo(0, targetY);
+
+      if(progress >= 1 || targetY >= totalDistance - 1){
+        window.scrollTo(0, totalDistance);
+        state = STATE_END;
+        updateUI();
+        return;
+      }
+
+      animId = requestAnimationFrame(tick);
+    }
+
+    animId = requestAnimationFrame(tick);
+  }
+
+  function pauseScroll(){
+    if(state !== STATE_SCROLLING) return;
+    stopAnimation();
+    elapsedBeforePause += (performance.now() - startTime);
+    state = STATE_PAUSED;
+    updateUI();
+  }
+
+  function resumeScroll(){
+    if(state !== STATE_PAUSED) return;
+    startScroll();
+  }
+
+  function resetScroll(){
+    stopAnimation();
+    elapsedBeforePause = 0;
+    // Smooth scroll back to top
+    var startY = window.scrollY;
+    var startT = performance.now();
+    var duration = 1500; // 1.5s to go back
+
+    function resetTick(now){
+      var elapsed = now - startT;
+      var progress = Math.min(elapsed / duration, 1);
+      window.scrollTo(0, startY * (1 - easeOut(progress)));
+      if(progress < 1){
+        requestAnimationFrame(resetTick);
+      } else {
+        window.scrollTo(0, 0);
+        state = STATE_IDLE;
+        updateUI();
+      }
+    }
+    state = STATE_IDLE;
+    updateUI();
+    requestAnimationFrame(resetTick);
+  }
+
+  function easeInOut(t){ return t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2)/2; }
+  function easeOut(t){ return 1 - Math.pow(1 - t, 3); }
+
+  btn.addEventListener('click', function(){
+    switch(state){
+      case STATE_IDLE: startScroll(); break;
+      case STATE_SCROLLING: pauseScroll(); break;
+      case STATE_PAUSED: resumeScroll(); break;
+      case STATE_END: resetScroll(); break;
+    }
+  });
+
+  // Check if already at bottom (e.g., user scrolled manually)
+  var scrollCheckTimer = null;
+  window.addEventListener('scroll', function(){
+    if(scrollCheckTimer) clearTimeout(scrollCheckTimer);
+    scrollCheckTimer = setTimeout(function(){
+      if(state === STATE_IDLE || state === STATE_END){
+        var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if(window.scrollY >= maxScroll - 5){
+          if(state !== STATE_END){ state = STATE_END; updateUI(); }
+        } else if(state === STATE_END){
+          state = STATE_IDLE; updateUI();
+        }
+      }
+      // If user manually scrolls while auto-scrolling, pause
+      if(state === STATE_SCROLLING){
+        // (Keep auto-scrolling active — user touch will be overridden but that's OK)
+      }
+    }, 200);
+  });
+
+  updateUI();
 })();
 </script>
 

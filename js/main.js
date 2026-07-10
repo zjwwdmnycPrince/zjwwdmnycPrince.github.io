@@ -79,7 +79,7 @@
      1. 全局配置
      ========================================================== */
   const CONFIG = {
-    DEEPSEEK_API_KEY: 'sk-37c46934654e49d7afd43cd17de26226',
+    DEEPSEEK_API_KEY: 'YOUR_DEEPSEEK_API_KEY',
     DEEPSEEK_API_URL: 'https://api.deepseek.com/v1/chat/completions',
     DEEPSEEK_MODEL: 'deepseek-chat',
     PARTICLE_COUNT: 60,
